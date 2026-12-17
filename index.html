@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+  try {
+    const theme = new URLSearchParams(location.search).get('theme') || localStorage.getItem('atlas_theme');
+    if (theme === 'dark') document.documentElement.dataset.theme = theme;
+  } catch {}
+</script>
+<title>Atlas UI · 组件文档</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/motion.css">
+<link rel="stylesheet" href="assets/advanced.css">
+<link rel="stylesheet" href="assets/statusbar.css">
+<link rel="stylesheet" href="assets/ai.css">
+<link rel="stylesheet" href="assets/v3.css">
+<link rel="stylesheet" href="assets/atlas.css">
+<link rel="stylesheet" href="docs/site.css">
+</head>
+<body>
+<a class="skip" href="#content">跳至正文</a>
+<header class="doc-header">
+  <a class="wordmark" href="index.html">
+    <svg viewBox="0 0 36 32" aria-hidden="true" fill="currentColor"><path d="M0 30 14 2h8L8 30zM12 30l12-24 12 24h-9L24 23H15z"/></svg>
+    Atlas UI <small>v4.2</small>
+  </a>
+  <nav class="nav" aria-label="主导航">
+    <a href="index.html" data-page="home">组件库</a>
+    <a href="?page=tokens" data-page="tokens">设计令牌</a>
+    <a href="?page=apps" data-page="apps">应用示例</a>
+    <a href="?page=start" data-page="start">快速开始</a>
+  </nav>
+  <div class="doc-actions">
+    <button id="find" aria-label="搜索组件"><span data-icon="search"></span><span>搜索组件…</span><kbd>Ctrl K</kbd></button>
+    <button class="btn ghost icon-btn sm" data-theme-toggle title="切换主题"></button>
+  </div>
+</header>
+<div class="doc-shell">
+  <aside id="rail" aria-label="分类菜单"></aside>
+  <main id="content" tabindex="-1"></main>
+</div>
+<script src="assets/icons.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/motion.js"></script>
+<script src="assets/advanced.js"></script>
+<script src="assets/statusbar.js"></script>
+<script src="assets/ai.js"></script>
+<script src="assets/v3.js"></script>
+<script src="assets/atlas.js"></script>
+<script src="docs/templates.js"></script>
+<script src="docs/examples.js"></script>
+<script src="docs/scenes.js"></script>
+<script src="docs/thumbs.js"></script>
+<script src="docs/site.js"></script>
+</body>
+</html>

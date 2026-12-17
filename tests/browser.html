@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><title>Atlas · 页面回归</title>
+<style>body{margin:0;font:14px system-ui}iframe{border:none;display:block}pre{white-space:pre-wrap}</style>
+<body>
+<pre></pre>
+<script src="../assets/icons.js"></script><script src="../assets/ui.js"></script><script src="../docs/templates.js"></script>
+<script src="../docs/examples.js"></script>
+<script src="../docs/scenes.js"></script>
+<script>
+let samples=0;
+async function runSample(html,name){
+  const f=document.createElement('iframe');f.width=960;f.height=720;
+  const ready=new Promise(done=>f.onload=done);
+  f.srcdoc=html.replace('<head>','<head><base href="../"><script>window.failures=[];window.onerror=(m,p,l)=>failures.push(m+" "+l);window.onunhandledrejection=e=>failures.push(String(e.reason));<\/script>');
+  document.body.append(f);
+  await ready;
+  if(!f.contentDocument.querySelector('section.at-flow'))error(name+' 独立页面缺少示例');
+  for(const e of f.contentWindow.failures) error(name+' 独立页面 '+e);
+  samples++;
+  f.remove();
+}
+const params=new URLSearchParams(location.search);
+const widths=[1440,960,390];
+const routes=['','?saved','?page=start','?page=apps','?page=tokens',
+ ...Catalog.groups.map(g=>'?group='+g.id), ...Catalog.all.map(c=>'?c='+c.id),...Scenes.map(s=>'?app='+s.id)];
+const out=document.querySelector('pre'),errors=new Set();
+const error=s=>{errors.add(s);out.textContent+='\n'+s;};
+const wait=ms=>new Promise(ok=>setTimeout(ok,ms));
+async function test(query){
+  const frame=document.createElement('iframe');
+  frame.width=1440;frame.height=900;
+  document.body.append(frame);
+  const ready=new Promise(resolve=>frame.onload=resolve);
+  frame.src='../index.html'+query;
+  await ready;
+  const w=frame.contentWindow,d=frame.contentDocument;
+  const one=sel=>d.querySelector(sel);
+  const click=sel=>one(sel).click();
+  const assert=(ok,msg)=>{if(!ok)error(query+' '+msg);};
+  try{
+    assert(one('h1')&&one('.nav-blob'),'初始化');
+    if(query.startsWith('?c=')){
+      const c=Catalog.get(query.slice(3));
+      assert(d.querySelectorAll('.playground').length===c.examples.length,'示例数');
+      assert(d.querySelectorAll('.sample>.playground+details .source code').length===c.examples.length,'示例代码结构');
+    }
+    if(params.has('full')&&query.startsWith('?c=')){
+      const copy=w.UI.copy;
+      let html;
+      w.UI.copy=code=>{html=code;};
+      for(const btn of d.querySelectorAll('[data-full]')){
+        btn.click();await runSample(html,query+' '+btn.closest('.sample').querySelector('h2').textContent);
+      }
+      w.UI.copy=copy;
+    }
+    const ids=[...d.querySelectorAll('[id]')].map(n=>n.id);
+    assert(new Set(ids).size===ids.length,'重复 ID '+ids.filter((id,i)=>ids.indexOf(id)!==i).join(' '));
+    for(const width of widths){
+      frame.width=width;
+      const doc=d.documentElement;
+      for(const stage of d.querySelectorAll('.sb-stage')){
+        const rect=stage.getBoundingClientRect(),child=stage.querySelector('.statusbar,.sb-orb').getBoundingClientRect();
+        assert(child.top>=rect.top&&child.bottom<=rect.bottom&&child.left>=rect.left-1&&child.right<=rect.right+1,'舞台边界 '+width);
+      }
+      for(const composer of d.querySelectorAll('.at-chat .chat-compose')){
+        if(!composer.offsetWidth)continue;
+        const rect=composer.getBoundingClientRect(), parent=composer.parentNode.getBoundingClientRect();
+        assert(rect.width<=641&&Math.abs(rect.left+rect.right-parent.left-parent.right)<2,'悬浮居中 '+width);
+      }
+      doc.setAttribute('data-theme',params.has('dark')?'dark':'light');
+      if(query.startsWith('?c=')){
+        for(const density of ['compact','comfortable','']){
+          click('#density [data-tab="'+density+'"]');
+          assert(doc.scrollWidth===doc.clientWidth,'密度 '+density+' @'+width);
+        }
+      }
+      const overflow=doc.scrollWidth-doc.clientWidth;
+      if(overflow>0)error(query+' @'+width+' +'+overflow+' '+[...d.querySelectorAll('main *')].filter(el=>el.getBoundingClientRect().right>width+1).slice(0,6).map(n=>n.className.baseVal||n.className||n.tagName).join(','));
+      assert(one('.doc-header').scrollWidth<=doc.clientWidth,'页头溢出 '+width);
+    }
+    if(query.startsWith('?c=')){
+      assert(one('.menu-sub:not([hidden]) [aria-current]'),'目录展开');
+      for(const button of d.querySelectorAll('.at-fx button')){
+        button.click();assert(button.disabled||button.getAttribute('aria-pressed')==='true','触发动效');
+      }
+    }
+    switch(query){
+      case '':
+        click('#find');
+        const input=one('.modal input');input.value='button';input.dispatchEvent(new w.Event('input'));
+        assert(one('.find-results a').textContent.includes('按钮'),'搜索');w.UI.closeModal();break;
+      case '?c=table':
+        click('.at-sort:last-child');assert(one('th[aria-sort]'),'排序');click('[data-p="2"]');assert(one('[data-p="2"][aria-current]'),'分页');break;
+      case '?c=modal':
+        click('.playground button');assert(one('body>.modal'),'弹窗');w.UI.closeModal();break;
+      case '?c=drawer':{
+        const trigger=one('.playground button');trigger.focus();trigger.click();
+        await wait(35);click('.drawer-close');assert(d.activeElement===trigger,'关闭抽屉未恢复焦点');break;
+      }
+      case '?c=studio':{
+        click('[data-studio-mode] [data-mode="video"]');
+        assert(one('[data-studio-model]').textContent.includes('Video'),'视频模式');
+        click('[data-studio-model] .select-trigger');click('body>.select-panel .option');
+        assert(one('[data-studio-mode] .active').dataset.mode==='image','模型切换');
+        click('[data-tile-act="zoom"]');assert(one('.modal [data-lb-canvas]'),'图片放大');w.UI.closeModal();
+        break;
+      }
+      case '?c=chat':{
+        click('[data-chat-prompt][data-model="Atlas Code"]');
+        assert(one('[data-chat-input]').value&&one('[data-chat-model]').value==='Atlas Code','快捷任务');
+        const model=one('[data-chat-model]');model.value='Atlas Pro';model.dispatchEvent(new w.Event('change'));
+        const files=new w.DataTransfer();files.items.add(new w.File(['abc'],'<file>.txt'));
+        const file=one('[data-chat-files]');file.files=files.files;file.dispatchEvent(new w.Event('change'));
+        assert(one('[data-chat-tray] .compose-file').textContent.includes('<file>'),'附件');
+        one('[data-chat-input]').value='test';click('[data-chat-send]');await wait(40);
+        if(one('[data-chat-send]').classList.contains('stop'))click('[data-chat-send]');
+        assert(one('.msg.user .compose-file')&&one('.msg.ai:last-child .mm').textContent==='Atlas Pro','模型和附件');
+        assert(!one('[data-chat-input]').disabled,'停止生成');click('[data-chat-clear]');assert(!one('#chat-0 .msg'),'清空');
+        break;
+      }
+      case '?c=bubble':{
+        click('#bubble-1 [data-quote]');
+        assert(one('#bubble-1 output').textContent.includes('展厅'),'引用文字');
+        const audio=one('.im-voice');
+        for(let attempt=0;attempt<15&&audio.textContent==='0:00';attempt++)await wait(50);
+        assert(!audio.disabled&&audio.textContent!=='0:00','语音时长');
+        assert(one('.im-file')&&one('.im-system'),'文件与系统消息');
+        break;
+      }
+      case '?c=radio':
+        click('.at-choices label:last-child');
+        assert(one('.at-choices label:last-child input').checked&&!one('.at-choices input').checked,'单选互斥');break;
+      case '?c=checkbox':
+        click('.at-filter-pills label:last-child');
+        assert(d.querySelectorAll('.at-filter-pills input:checked').length===2,'筛选多选');break;
+      case '?c=steps':
+        click('#steps-2 button:last-child');
+        assert(one('.at-steps li:last-child[aria-current]')&&one('#steps-2 button:last-child').disabled,'末步边界');
+        click('#steps-2 button:first-child');
+        assert(one('.at-steps li:nth-child(2)[aria-current]'),'返回上一步');break;
+      case '?c=progress':
+        click('#progress-2 button:last-child');assert(one('.at-segments').getAttribute('aria-valuenow')==='3','分段进度');break;
+      case '?c=messenger':
+      case '?app=messenger':{
+        const thread=one('.im-threads').parentNode;
+        const box=thread.querySelector('textarea');
+        thread.querySelector('[data-thread="2"]').click();
+        const audio=thread.querySelector('.im-voice');
+        box.value='test';box.nextElementSibling.click();
+        assert(audio&&thread.querySelector('.im-voice')===audio,'追加消息保留音频节点');
+        thread.querySelector('[data-thread="0"]').click();
+        box.value='draft';thread.querySelector('[data-thread="1"]').click();
+        assert(!box.value,'切换会话');
+        thread.querySelector('[data-thread="0"]').click();assert(box.value==='draft','恢复草稿');
+        thread.querySelector('[data-quote]').click();box.value='<test>';box.nextElementSibling.click();
+        assert(thread.querySelector('.im-line:last-child blockquote')&&thread.querySelector('.im-line:last-child').textContent.includes('<test>'),'引用回复');break;
+      }
+      case '?c=sidenav':
+        click('[data-collapse]');assert(one('.at-side.collapsed'),'收起');click('[data-item="1"]');click('[data-child="0"]');assert(one('.side-content').textContent==='进行中','子导航');break;
+      case '?c=pager':{
+        const jump=one('.pager-jump input');jump.value=999;jump.dispatchEvent(new w.Event('change'));
+        assert(one('.pager-jump input').value==='166','分页边界');break;
+      }
+      case '?c=files':{
+        click('[data-file-view="icons"]');assert(one('#files-0 .at-entries.icons'),'图标视图');click('[data-file-view="list"]');
+        const search=one('.at-files input');search.value='csv';search.dispatchEvent(new w.Event('input'));
+        assert(d.querySelectorAll('#files-0 .at-files .at-entry').length===1,'文件过滤');
+        click('[data-act="edit"]');one('.modal input').value='new.csv';click('.modal [data-action]');
+        assert(one('.at-entry b').textContent==='new.csv','重命名');break;
+      }
+      case '?c=statusbar':
+        click('[data-sb-panel-toggle]');assert(!one('[data-sb-panel]').hidden,'状态栏展开');break;
+      case '?c=orb':
+        click('#orb-2 .sb-orb-btn');assert(one('#orb-2 .support-chat textarea'),'客服');click('.sb-orb-btn');assert(!one('[data-sb-msgbox]').hidden,'消息框展开');break;
+      case '?c=select':
+        click('.select-trigger');click('body>.select-panel .option:last-child');assert(one('.select-value').textContent==='访客','单选');
+        click('#select-1 .select-trigger');
+        const searchBox=one('body>.select-panel input');
+        searchBox.value='运营';searchBox.dispatchEvent(new w.Event('input'));
+        searchBox.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+        assert(one('#select-1 .select-value').textContent.includes('运营'),'键盘多选');break;
+      case '?c=comments':
+        one('.at-comments input').value='<test>';click('.at-comments form button');assert(one('.at-comments').textContent.includes('<test>')&&!one('test'),'评论转义');break;
+      case '?c=board':
+        click('[data-move="1"]');assert(one('[data-col="1"] [data-task="0"]'),'移动卡片');break;
+      case '?app=analytics':
+        click('main [data-tab="30"]');assert(one('#totals').textContent.includes('30 天'),'统计周期');break;
+      case '?app=drive':
+        click('[data-act="star"]');assert(one('#file-stats .metric:last-child .v').textContent==='1','星标');break;
+      case '?app=review':
+        one('form input').value='test';click('form button');assert(d.querySelectorAll('.review-mark').length===2,'视频标记');break;
+      case '?app=creative':
+        click('[data-tab="studio"]');click('[data-tab="agents"]');click('[data-tab="chat"]');assert(one('[data-view="chat"]:not(.hidden)'),'场景切换');break;
+    }
+    await wait(70);
+    assert(d.documentElement.scrollWidth<=d.documentElement.clientWidth,'交互后溢出');
+    if(query==='?page=tokens')assert(d.querySelectorAll('[data-token]').length>70,'设计令牌');
+    if(query==='?c=audio'||query==='?c=video')assert(one('audio,video').duration>0,'本地媒体');
+    if(w.atlasErrors)w.atlasErrors.forEach(e=>error(query+' '+e));
+  }catch(e){error(query+' '+e.message);}
+  frame.remove();
+}
+async function run(){
+  if(params.has('w')){
+    out.remove();
+    const frame=document.createElement('iframe');frame.width=Number(params.get('w'));frame.height=Number(params.get('h'))||940;
+    frame.src='../index.html'+(params.get('route')||'');document.body.append(frame);
+    if(params.has('scale')){frame.style.transformOrigin='0 0';frame.style.transform='scale('+Number(params.get('scale'))+')';}
+    return;
+  }
+  const previousOpen=localStorage.getItem('atlas.open');
+  for(let i=0;i<routes.length;i++){
+    out.textContent=(i+1)+' / '+routes.length+' '+routes[i]+'\n'+[...errors].join('\n');
+    await test(routes[i]);
+  }
+  if(previousOpen===null)localStorage.removeItem('atlas.open');else localStorage.setItem('atlas.open',previousOpen);
+  out.textContent='完成 '+routes.length+' 页 × '+widths.join(' / ')+' · '+errors.size+' 个问题 · 独立示例 '+samples+'\n'+[...errors].join('\n');
+}
+run();
+</script>

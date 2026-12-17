@@ -1,0 +1,113 @@
+# Atlas UI 4.2
+
+Atlas UI 是一套中文原生 Web 组件库，使用 HTML、CSS 自定义属性、原生 JavaScript 和内置 SVG。可以直接打开文档，复制示例，在现有项目里按需加载。运行页面无需 npm、构建工具、外部字体或 CDN。
+
+4.2 基线包含 **12 类、97 个组件页、240 个独立示例、6 个应用**。其中有 21 个动效组件页。目录与数量由 [组件登记表](docs/examples.js) 和 [应用登记表](docs/scenes.js) 决定。
+
+**交给 AI 开发时**，让代理从仓库根目录的 [AGENTS.md](AGENTS.md) 开始。设计原则、视觉令牌和验收要求见 [DESIGN.md](DESIGN.md)。本仓库已包含运行文档所需的代码和媒体资源。
+
+## 预览
+
+直接在浏览器打开 [index.html](index.html)。在本地开发、验证剪贴板或运行浏览器测试时，推荐从仓库根目录启动 HTTP 服务。
+
+```sh
+python -m http.server 31777 --bind 127.0.0.1
+```
+
+如果系统仅提供 `python3` 或 Windows 的 `py`，将命令中的 `python` 换成对应命令。打开 [本地组件总览](http://127.0.0.1:31777/)。结束预览时按 Ctrl+C。
+
+| 任务 | 本地入口 |
+|---|---|
+| 查看最小页面和加载顺序 | [快速开始](http://127.0.0.1:31777/index.html?page=start) |
+| 查找颜色、间距、圆角和动效变量 | [设计令牌](http://127.0.0.1:31777/index.html?page=tokens) |
+| 预览组件和复制源码 | [按钮](http://127.0.0.1:31777/index.html?c=button) · [分页](http://127.0.0.1:31777/index.html?c=pager) · [聊天气泡](http://127.0.0.1:31777/index.html?c=bubble) |
+| 浏览一组组件 | [动效](http://127.0.0.1:31777/index.html?group=motion) · [社交互动](http://127.0.0.1:31777/index.html?group=social) |
+| 体验组合应用 | [应用示例](http://127.0.0.1:31777/index.html?page=apps) |
+
+点击分类名称进入分类页，点击箭头展开子菜单。按 **Ctrl / Cmd + K** 搜索中文名、英文名或分类。方向键选择，Enter 打开，Esc 关闭。手机上分别横向浏览分类和子项。
+
+## 在自己的项目中使用
+
+1. 将 `assets/` 复制到项目中，与页面放在同一层。文档站专用的 `docs/` 和 `tests/` 无需随组件引入。
+2. 打开组件页，选择紧凑、默认或宽松密度，展开「示例代码」。已有完整运行资源时复制片段。新页面可选「复制完整页面」，保存为与 `assets/` 同级的 HTML。
+3. 多次放置同一示例时，更换每个实例的 ID 以及对应的选择器、`for`、`aria-controls`。在动态区域插入新节点后，对该区域调用 `UI.bindAll(root)`，再按示例执行专用初始化。
+
+下面是只加载基础模块的可运行页面。
+
+```html
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atlas UI 示例</title>
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/base.css">
+  <link rel="stylesheet" href="assets/components.css">
+</head>
+<body>
+  <section class="view">
+    <button type="button" class="btn" id="hello">
+      <span data-icon="check"></span>测试提示
+    </button>
+  </section>
+  <script src="assets/icons.js"></script>
+  <script src="assets/ui.js"></script>
+  <script>
+    UI.init(document);
+    document.getElementById('hello').onclick = () => UI.toast('组件已就绪');
+  </script>
+</body>
+</html>
+```
+
+### 选用模块
+
+完整引入顺序以 [index.html](index.html) 为准。下列可选模块使用 `assets/` 下的同名 CSS 和 JS。复杂组件涉及多个模块时，从完整示例开始裁剪。
+
+| 模块 | 使用场景与调用 |
+|---|---|
+| 基础集 | `tokens.css` → `base.css` → `components.css`，`icons.js` → `ui.js`。每页调用一次 `UI.init(document)` |
+| `motion` | `Motion.init(root)` 绑定流体导航、追光、轮播等。新微交互用 `Motion.effect(element)` |
+| `advanced` | `Advanced.init(root)`、`Advanced.chart`、`Advanced.popover`、`Advanced.window`、`Advanced.console` |
+| `statusbar` | 状态栏和悬浮气泡需要显式调用 `StatusBar.init(root)` |
+| `ai` | `AI.chat`、`AI.studio`、`AI.agents`、`AI.models`。悬浮输入区布局还使用 `atlas.css` |
+| `v3` | 音乐控制台、登录、收银台和流光样式。4.2 仍在使用这些接口 |
+| `atlas` | `Atlas.table`、`Atlas.files`、`Atlas.media`、`Atlas.sideNav`、`Atlas.messenger`、`Atlas.bubble` 等组合组件 |
+
+主题通过根节点 `data-theme="light"` 或 `data-theme="dark"` 设置。局部容器使用 `data-density="compact"` 或 `data-density="comfortable"`，省略时采用默认密度。自定义品牌和尺寸请修改 [令牌表](assets/tokens.css)。
+
+## 六个应用的能力与数据范围
+
+| 应用 | 可试用的流程 | 数据范围 |
+|---|---|---|
+| [运营看板](http://127.0.0.1:31777/index.html?app=analytics) | 切换周期、查看图表、排序、导出 CSV | 本地样本 |
+| [项目协作](http://127.0.0.1:31777/index.html?app=board) | 新建任务、拖动或按键移栏、删除任务 | 当前浏览器的 localStorage |
+| [团队文件库](http://127.0.0.1:31777/index.html?app=drive) | 拖入、搜索、星标、重命名、下载和切换视图 | 当前页面内存，原文件不变 |
+| [影片审阅](http://127.0.0.1:31777/index.html?app=review) | 视频播放、打点、跳转、评分和评论 | 本地媒体和页面内存 |
+| [AI 创作台](http://127.0.0.1:31777/index.html?app=creative) | 模型选择、附件、流式展示与画布 | 预设回复和本地 Canvas 绘制 |
+| [消息中心](http://127.0.0.1:31777/index.html?app=messenger) | 多会话、引用、语音播放、未读和草稿 | 当前页面内存，模拟对方回复 |
+
+文件选择和语音、视频播放由浏览器执行。聊天、模型连接、智能体运行、登录、支付、音乐控制台的播放进度均含模拟逻辑。演示中只使用测试数据。生产集成需要接入自己的鉴权、模型、通信、存储与支付服务，服务端密钥不得放进静态资源。
+
+## 开发与验证
+
+从仓库根目录执行静态检查。仅使用 Node.js 内置模块，建议使用 Node.js 22 或更高版本。
+
+```sh
+node tests/check.cjs
+```
+
+4.2 基线输出为 `Atlas UI · 12 groups · 97 pages · 240 examples · 6 apps`。新增组件后，按实际登记更新数量。检查覆盖脚本语法、资源路径、组件 ID、图标、缩略图、示例和部分样式约束。
+
+启动前述本地服务后，打开以下测试页，等待顶部出现完成统计。
+
+- [浅色回归](http://127.0.0.1:31777/tests/browser.html) 检查 1440、960、390 像素宽度、三个密度和代表性交互。
+- [深色回归与完整页面导出](http://127.0.0.1:31777/tests/browser.html?full&dark) 额外逐一加载可复制页面。4.2 的预期结果为 120 页、0 个问题、240 个独立示例。
+- [390 像素聊天气泡](http://127.0.0.1:31777/tests/browser.html?w=390&route=%3Fc%3Dbubble) 可用于单页排查。将 `route` 换成编码后的查询字符串即可检查其他页面。
+
+浏览器回归使用同源 iframe，需要通过 HTTP 访问。发布前还需实测键盘、触屏、焦点恢复、长文本和减少动态效果。静态部署只需发布 `index.html`、`assets/` 与 `docs/`，并保留查询参数。
+
+## 仓库约定
+
+源代码与文档按 UTF-8 保存。`dist/` 用于本地打包，`screenshots/` 用于临时视觉核对，两者均不提交。`assets/echo.wav` 和 `assets/orbit.webm` 是可运行示例的本地素材，需要随源码保留。
