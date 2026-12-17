@@ -255,14 +255,17 @@
   --motion-impact: 680ms;
 }
 
-/* 4.4 · 配色控制色阶，data-theme 控制明暗。未指定配色时沿用 Atlas。 */
+/* 4.4 · 配色控制色阶，data-theme 控制明暗。默认使用松影。保留旧属性选择器，兼容只加载 CSS 的页面。 */
 :root {
-  --swatch-atlas: #16794f;
-  --swatch-wechat: #07c160;
-  --swatch-uber: #000000;
-  --swatch-arco: #165dff;
+  --menu-selected-bg: var(--action-quiet);
+  --menu-selected-text: var(--color-accent-text);
+  --menu-selected-icon: var(--color-accent-text);
+  --swatch-pine: #16794f;
+  --swatch-sprout: #07c160;
+  --swatch-ink: #000000;
+  --swatch-sky: #165dff;
 }
-:root:is([data-palette="wechat"],[data-palette="uber"],[data-palette="arco"]) {
+:root:is([data-palette="sprout"],[data-palette="ink"],[data-palette="sky"],[data-palette="wechat"],[data-palette="uber"],[data-palette="arco"]) {
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 12%, transparent);
   --nd-card-bg: color-mix(in srgb, var(--color-surface) 96%, transparent);
   --nd-card-line: var(--color-border-light);
@@ -271,7 +274,7 @@
   --media-dark: #111111;
   --switch-thumb: var(--color-accent-inverse);
 }
-:root[data-palette="wechat"] {
+:root:is([data-palette="sprout"],[data-palette="wechat"]) {
   --color-bg: #ededed;
   --color-surface: #ffffff;
   --color-surface-strong: #ffffff;
@@ -281,14 +284,17 @@
   --color-text-tertiary: #727272;
   --color-border: rgba(0,0,0,.12);
   --color-border-light: rgba(0,0,0,.07);
-  --color-accent: var(--swatch-wechat);
+  --menu-selected-bg: #e4e4e4;
+  --menu-selected-text: var(--color-text-primary);
+  --menu-selected-icon: var(--color-accent);
+  --color-accent: var(--swatch-sprout);
   --color-accent-text: #087443;
   --color-accent-inverse: #ffffff;
   --color-gold: #946215;
   --color-warn: #d98500;
   --color-error: #d32f35;
 }
-:root[data-palette="wechat"][data-theme="dark"] {
+:root:is([data-palette="sprout"],[data-palette="wechat"])[data-theme="dark"] {
   --color-bg: #111111;
   --color-surface: #1e1e1e;
   --color-surface-strong: #303030;
@@ -298,13 +304,14 @@
   --color-text-tertiary: #a3a3a3;
   --color-border: rgba(255,255,255,.16);
   --color-border-light: rgba(255,255,255,.09);
-  --color-accent: #07c160;
+  --menu-selected-bg: var(--color-surface-strong);
+  --color-accent: var(--swatch-sprout);
   --color-accent-text: #43d880;
   --color-gold: #ffc35d;
   --color-warn: #ffab40;
   --color-error: #ff796f;
 }
-:root[data-palette="uber"] {
+:root:is([data-palette="ink"],[data-palette="uber"]) {
   --color-bg: #f3f3f3;
   --color-surface: #ffffff;
   --color-surface-strong: #ffffff;
@@ -314,7 +321,7 @@
   --color-text-tertiary: #616161;
   --color-border: #d6d6d6;
   --color-border-light: #e8e8e8;
-  --color-accent: var(--swatch-uber);
+  --color-accent: var(--swatch-ink);
   --color-accent-inverse: #ffffff;
   --color-gold: #855b11;
   --color-warn: #a86900;
@@ -322,7 +329,7 @@
   --field-bg: #f3f3f3;
   --field-border: #c0c0c0;
 }
-:root[data-palette="uber"][data-theme="dark"] {
+:root:is([data-palette="ink"],[data-palette="uber"])[data-theme="dark"] {
   --color-bg: #101010;
   --color-surface: #1f1f1f;
   --color-surface-strong: #343434;
@@ -340,7 +347,7 @@
   --field-bg: #161616;
   --field-border: #626262;
 }
-:root[data-palette="arco"] {
+:root:is([data-palette="sky"],[data-palette="arco"]) {
   --color-bg: #f2f3f5;
   --color-surface: #ffffff;
   --color-surface-strong: #ffffff;
@@ -350,7 +357,7 @@
   --color-text-tertiary: #626d80;
   --color-border: #c9cdd4;
   --color-border-light: #e5e6eb;
-  --color-accent: var(--swatch-arco);
+  --color-accent: var(--swatch-sky);
   --color-accent-text: #134fda;
   --color-accent-inverse: #ffffff;
   --color-gold: #985400;
@@ -360,7 +367,7 @@
   --field-border: #c9cdd4;
   --media-dark: #101623;
 }
-:root[data-palette="arco"][data-theme="dark"] {
+:root:is([data-palette="sky"],[data-palette="arco"])[data-theme="dark"] {
   --color-bg: #14161a;
   --color-surface: #23252b;
   --color-surface-strong: #343741;
@@ -379,6 +386,6 @@
   --field-bg: #191c22;
   --field-border: #555c6b;
 }
-:root:is([data-palette="wechat"],[data-palette="uber"],[data-palette="arco"])[data-theme="dark"] {
+:root:is([data-palette="sprout"],[data-palette="ink"],[data-palette="sky"],[data-palette="wechat"],[data-palette="uber"],[data-palette="arco"])[data-theme="dark"] {
   --color-overlay: rgba(0,0,0,.62);
 }

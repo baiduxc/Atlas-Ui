@@ -49,7 +49,7 @@ const Catalog = (() => {
   add('link','链接','Link','link','前往站内文档或在新标签中打开资源。','.at-link 文本链接|aria-disabled 禁用时同时移除 href',
     ex('文档跳转',row('<a class="at-link" href="?page=start">快速开始 '+i('arrowRight')+'</a>','<a class="at-link" href="?page=tokens" target="_blank" rel="noopener">设计令牌 '+i('external')+'</a>')),
     ex('行内与禁用','<p>阅读 <a class="at-link" href="?c=button">按钮规范</a> 或 <a class="at-link" aria-disabled="true">等待审批</a></p>'));
-  add('palette','配色方案','Palette','layers','Atlas 默认、微信 WeUI、Uber Black 和 Arco Design。配色全站生效，可独立切换浅色与深色。','UI.palette(name) 传 atlas、wechat、uber 或 arco，无参数读取当前值|UI.palettePicker(root,options) 挂载切换器，返回 destroy()|variant menu 下拉菜单或 tiles 色板|data-palette 根元素配色|UI.theme(mode) light 或 dark',
+  add('palette','配色方案','Palette','layers','松影、初芽、墨石和晴空。配色全站生效，可独立切换浅色与深色。','UI.palette(name) 传 pine、sprout、ink 或 sky，无参数读取当前值|UI.palettePicker(root,options) 挂载切换器，返回 destroy()|variant menu 下拉菜单或 tiles 色板|data-palette 根元素配色|UI.theme(mode) light 或 dark',
     ex('设置页 · 四套配色',target+
       '<div class="at-row"><label class="at-compound grow">'+i('search')+'<input type="search" placeholder="查找项目" aria-label="查找项目"></label>'+
       sw('通知','checked')+'<span class="tag accent pill">已启用</span>'+b('复制配色')+'</div>'+meter(68),

@@ -1,6 +1,6 @@
 # Atlas UI 4.4
 
-[在线预览](https://baiduxc.github.io/Atlas-Ui/) · [文件预览（微信浅色）](https://baiduxc.github.io/Atlas-Ui/index.html?c=preview&palette=wechat&theme=light) · [文件预览（微信深色）](https://baiduxc.github.io/Atlas-Ui/index.html?c=preview&palette=wechat&theme=dark)
+[在线预览](https://baiduxc.github.io/Atlas-Ui/) · [文件预览（初芽浅色）](https://baiduxc.github.io/Atlas-Ui/index.html?c=preview&palette=sprout&theme=light) · [文件预览（初芽深色）](https://baiduxc.github.io/Atlas-Ui/index.html?c=preview&palette=sprout&theme=dark)
 
 Atlas UI 是一套中文原生 Web 组件库，使用 HTML、CSS 自定义属性、原生 JavaScript 和内置 SVG。可以直接打开文档，复制示例，在现有项目里按需加载。运行页面无需 npm、构建工具、外部字体或 CDN。
 
@@ -14,14 +14,16 @@ Atlas UI 是一套中文原生 Web 组件库，使用 HTML、CSS 自定义属性
 
 | 配色 | 根元素属性 | 浅色预览 | 深色预览 |
 |---|---|---|---|
-| Atlas 默认 | `data-palette="atlas"` | [输入框](https://baiduxc.github.io/Atlas-Ui/?c=input&palette=atlas&theme=light) | [输入框](https://baiduxc.github.io/Atlas-Ui/?c=input&palette=atlas&theme=dark) |
-| 微信 WeUI | `data-palette="wechat"` | [消息中心](https://baiduxc.github.io/Atlas-Ui/?app=messenger&palette=wechat&theme=light) | [消息中心](https://baiduxc.github.io/Atlas-Ui/?app=messenger&palette=wechat&theme=dark) |
-| Uber Black | `data-palette="uber"` | [文件库](https://baiduxc.github.io/Atlas-Ui/?app=drive&palette=uber&theme=light) | [文件库](https://baiduxc.github.io/Atlas-Ui/?app=drive&palette=uber&theme=dark) |
-| Arco Design | `data-palette="arco"` | [运营看板](https://baiduxc.github.io/Atlas-Ui/?app=analytics&palette=arco&theme=light) | [运营看板](https://baiduxc.github.io/Atlas-Ui/?app=analytics&palette=arco&theme=dark) |
+| 松影（默认） | `data-palette="pine"` | [输入框](https://baiduxc.github.io/Atlas-Ui/?c=input&palette=pine&theme=light) | [输入框](https://baiduxc.github.io/Atlas-Ui/?c=input&palette=pine&theme=dark) |
+| 初芽 | `data-palette="sprout"` | [消息中心](https://baiduxc.github.io/Atlas-Ui/?app=messenger&palette=sprout&theme=light) | [消息中心](https://baiduxc.github.io/Atlas-Ui/?app=messenger&palette=sprout&theme=dark) |
+| 墨石 | `data-palette="ink"` | [文件库](https://baiduxc.github.io/Atlas-Ui/?app=drive&palette=ink&theme=light) | [文件库](https://baiduxc.github.io/Atlas-Ui/?app=drive&palette=ink&theme=dark) |
+| 晴空 | `data-palette="sky"` | [运营看板](https://baiduxc.github.io/Atlas-Ui/?app=analytics&palette=sky&theme=light) | [运营看板](https://baiduxc.github.io/Atlas-Ui/?app=analytics&palette=sky&theme=dark) |
 
-在业务页面中可直接设置根元素属性。动态切换调用 `UI.palette('arco')`、`UI.theme('dark')`，不传参数可读取当前值。初始化优先级为 URL 参数、显式根元素属性、本机偏好、Atlas 浅色。需要刷新后按本机偏好打开时，省略固定的根元素配色和明暗属性。
+旧版链接、浏览器偏好和 `UI.palette()` 的旧参数仍可使用。读取、分享与导出统一返回新标识。[初芽导航示例](https://baiduxc.github.io/Atlas-Ui/?c=sidenav&palette=sprout)使用中性灰底、正文色文字和亮绿图标标记当前菜单。
 
-输入框支持显式文本类型和省略类型的原生输入。推荐写明 `type`，并使用 `.input.sm` 指定小尺寸。复合输入由外框呈现焦点和错误状态。可见的 `input[type="file"]` 自动应用当前配色，微信配色下的主按钮和文件选择按钮均为绿底白字。
+在业务页面中可直接设置根元素属性。动态切换调用 `UI.palette('sky')`、`UI.theme('dark')`，不传参数可读取当前值。初始化优先级为 URL 参数、显式根元素属性、本机偏好、松影浅色。需要刷新后按本机偏好打开时，省略固定的根元素配色和明暗属性。
+
+输入框支持显式文本类型和省略类型的原生输入。推荐写明 `type`，并使用 `.input.sm` 指定小尺寸。复合输入由外框呈现焦点和错误状态。可见的 `input[type="file"]` 自动应用当前配色，初芽配色下的主按钮和文件选择按钮均为绿底白字。
 
 ## 4.3 场景变体
 
@@ -45,7 +47,7 @@ python -m http.server 31777 --bind 127.0.0.1
 
 如果系统仅提供 `python3` 或 Windows 的 `py`，将命令中的 `python` 换成对应命令。打开 [本地组件总览](http://127.0.0.1:31777/)。结束预览时按 Ctrl+C。
 
-| 任务 | 本地入口 |
+| 任务 | 在线入口 |
 |---|---|
 | 查看最小页面和加载顺序 | [快速开始](https://baiduxc.github.io/Atlas-Ui/index.html?page=start) |
 | 查找颜色、间距、圆角和动效变量 | [设计令牌](https://baiduxc.github.io/Atlas-Ui/index.html?page=tokens) |
@@ -56,6 +58,15 @@ python -m http.server 31777 --bind 127.0.0.1
 点击分类名称进入分类页，点击箭头展开子菜单。按 **Ctrl / Cmd + K** 搜索中文名、英文名或分类。方向键选择，Enter 打开，Esc 关闭。手机上分别横向浏览分类和子项。
 
 ## 在自己的项目中使用
+
+Atlas UI 在浏览器运行，当前可直接按版本引用静态资源。建议在各项目中记录使用的提交号，升级时一起更新 CSS、JS 和媒体。
+
+| 项目 | 接入方式 |
+|---|---|
+| Go WebUI | 由静态文件服务提供 `assets/`，也可通过 `go:embed` 打进二进制。模板按下方顺序加载资源。 |
+| Vue | 在应用入口加载一次样式和脚本。组件在 `onMounted` 中使用模板引用挂载，在 `onBeforeUnmount` 中调用实例提供的 `destroy()`。Vue 与组件库各自管理独立的 DOM 区域。 |
+| TypeScript | 用项目内的 `.d.ts` 声明实际使用的全局 API。现有脚本通过 `window.UI` 等对象暴露功能。 |
+| Node.js | 将 `assets/` 作为静态目录提供。服务端渲染项目在浏览器挂载后再初始化交互。 |
 
 1. 将 `assets/` 复制到项目中，与页面放在同一层。文档站专用的 `docs/` 和 `tests/` 无需随组件引入。
 2. 打开组件页，选择场景，按需调整密度，展开「示例代码」。已有完整运行资源时复制片段。新页面可选「复制完整页面」，保存为与 `assets/` 同级的 HTML。

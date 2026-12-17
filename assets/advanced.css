@@ -74,7 +74,7 @@
 .po-row:hover { background: var(--color-surface-secondary); }
 .po-row .icon { width: 15px; height: 15px; color: var(--color-text-secondary); flex: 0 0 15px; }
 .po-row .po-sub { margin-left: auto; font-size: 11px; color: var(--color-text-tertiary); }
-.po-row .menu-check { width: 14px; height: 14px; opacity: 0; color: var(--color-accent-text); }
+.po-row .menu-check { width: 14px; height: 14px; opacity: 0; color: var(--menu-selected-icon); }
 .po-row[aria-checked="true"] .menu-check { opacity: 1; }
 .po-row.danger { color: var(--color-error); }
 .po-row.danger .icon { color: var(--color-error); }

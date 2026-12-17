@@ -4,10 +4,10 @@
 <style>body{margin:0;font:14px system-ui}iframe{border:none;display:block}pre{white-space:pre-wrap}</style>
 <body>
 <pre></pre>
-<script src="../assets/icons.js"></script><script src="../assets/ui.js?v=4.4.1"></script><script src="../docs/templates.js"></script>
-<script src="../assets/atlas.js?v=4.4.1"></script>
-<script src="../docs/examples.js?v=4.4.1"></script>
-<script src="../docs/scenes.js?v=4.4.1"></script>
+<script src="../assets/icons.js"></script><script src="../assets/ui.js?v=4.4.2"></script><script src="../docs/templates.js"></script>
+<script src="../assets/atlas.js?v=4.4.2"></script>
+<script src="../docs/examples.js?v=4.4.2"></script>
+<script src="../docs/scenes.js?v=4.4.2"></script>
 <script>
 let samples=0;
 async function runSample(html,name){
@@ -62,6 +62,17 @@ async function test(query){
     }
     const ids=[...d.querySelectorAll('[id]')].map(n=>n.id);
     assert(new Set(ids).size===ids.length,'重复 ID '+ids.filter((id,i)=>ids.indexOf(id)!==i).join(' '));
+    const checkMenu=(element,theme,label)=>{
+      // 目录链接在切换配色时会过渡，检查最终颜色。
+      for(const animation of element.getAnimations({subtree:true})){
+        if(animation instanceof w.CSSTransition)animation.finish();
+      }
+      const item=w.getComputedStyle(element),dark=theme==='dark';
+      assert(item.backgroundColor===(dark?'rgb(48, 48, 48)':'rgb(228, 228, 228)'),label+' 中性选中底 '+theme);
+      assert(item.color===(dark?'rgb(237, 237, 237)':'rgb(25, 25, 25)'),label+' 正文色 '+theme);
+      const icon=element.querySelector('.icon');
+      if(icon)assert(w.getComputedStyle(icon).color==='rgb(7, 193, 96)',label+' 绿图标 '+theme);
+    };
     for(const width of widths){
       frame.width=width;
       const doc=d.documentElement;
@@ -80,6 +91,13 @@ async function test(query){
           click('#density [data-tab="'+density+'"]');
           assert(doc.scrollWidth===doc.clientWidth,'密度 '+density+' @'+width);
         }
+      }
+      if(query==='?c=sidenav'){
+        const initial=w.UI.palette();
+        w.UI.palette('sprout');
+        checkMenu(one(width<=760?'.mobile-sub [aria-current]':'.menu-sub [aria-current]'),w.UI.theme(),'目录 '+width);
+        checkMenu(one('.at-side [aria-current]'),w.UI.theme(),'侧栏 '+width);
+        w.UI.palette(initial);
       }
       const overflow=doc.scrollWidth-doc.clientWidth;
       if(overflow>0)error(query+' @'+width+' +'+overflow+' '+[...d.querySelectorAll('main *')].filter(el=>el.getBoundingClientRect().right>width+1).slice(0,6).map(n=>n.className.baseVal||n.className||n.tagName).join(','));
@@ -100,8 +118,13 @@ async function test(query){
         assert(one('.find-results a').getAttribute('href').startsWith('?c=card#sample-'),'按示例搜索');w.UI.closeModal();break;
       case '?c=palette':{
         const {UI}=w, initial=UI.palette(), mode=UI.theme();
-        const swatches=['atlas','wechat','uber','arco'];
+        const swatches=['pine','sprout','ink','sky'];
         const picker=one('#palette-picker button');
+        const labels=['松影','初芽','墨石','晴空'];
+        for(const [i,old] of ['atlas','wechat','uber','arco'].entries()){
+          assert(UI.palette(old)===swatches[i]&&picker.querySelector('b').textContent===labels[i],'旧配色迁移 '+i);
+        }
+        assert(UI.palette('unknown')==='sky','忽略无效配色');
         assert(one('#palette-1 .at-palette-trigger'),'工具栏示例挂载');
         assert(d.querySelectorAll('.at-palette-trigger').length===2,'多个切换器共存');
         for(const theme of ['light','dark']){
@@ -112,7 +135,7 @@ async function test(query){
             const btn=one('#palette-0 .at-row .btn');
             const style=w.getComputedStyle(btn);
             colors.add(style.backgroundColor);
-            if(name==='wechat')assert(style.backgroundColor==='rgb(7, 193, 96)'&&style.color==='rgb(255, 255, 255)','微信主按钮绿底白字 '+theme);
+            if(name==='sprout')assert(style.backgroundColor==='rgb(7, 193, 96)'&&style.color==='rgb(255, 255, 255)','初芽主按钮绿底白字 '+theme);
             assert(style.backgroundColor!==style.color&&UI.palette()===name&&UI.theme()===theme,'主色 '+name+' '+theme);
             assert(localStorage.getItem('atlas_palette')===name,'记住配色');
             assert(one('#palette-picker [aria-checked=true]').dataset.swatch===name,'顶栏同步');
@@ -123,20 +146,20 @@ async function test(query){
         let exported;
         UI.copy=html=>{exported=html;};
         click('[data-full]');UI.copy=copy;
-        assert(exported.includes('data-palette="arco"')&&exported.includes('data-theme="dark"'),'复制所选配色');
+        assert(exported.includes('data-palette="sky"')&&exported.includes('data-theme="dark"'),'复制所选配色');
         picker.click();
         const menu=one('body>.at-palette-options');
         assert(menu.contains(d.activeElement)&&menu.getBoundingClientRect().right<=w.innerWidth,'配色菜单焦点与边界');
         d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Home',bubbles:true}));
         d.activeElement.click();
-        assert(UI.palette()==='atlas'&&d.activeElement===picker,'选择后归还焦点');
+        assert(UI.palette()==='pine'&&d.activeElement===picker,'选择后归还焦点');
         UI.palette(initial);UI.theme(mode);
         break;
       }
       case '?c=preview':{
         const fields=[...d.querySelectorAll('.playground input[type=file]')];
         const original=w.UI.palette();
-        w.UI.palette('wechat');
+        w.UI.palette('sprout');
         for(const input of fields){
           const field=w.getComputedStyle(input),button=w.getComputedStyle(input,'::file-selector-button');
           assert(field.height==='48px'&&parseFloat(field.borderRadius)===9,'文件选择器外框');
@@ -168,7 +191,7 @@ async function test(query){
         const finish=el=>el.getAnimations().forEach(a=>a.finish());
         for(const theme of ['light','dark']){
           w.UI.theme(theme);
-          for(const name of ['atlas','wechat','uber','arco']){
+          for(const name of ['pine','sprout','ink','sky']){
             w.UI.palette(name);
             for(const el of [plain,first,small,one('#input-1 input'),one('#input-1 :disabled'),one('#mail')]){
               const css=styles(el);
@@ -299,8 +322,15 @@ async function test(query){
         thread.querySelector('[data-quote]').click();box.value='<test>';box.nextElementSibling.click();
         assert(thread.querySelector('.im-line:last-child blockquote')&&thread.querySelector('.im-line:last-child').textContent.includes('<test>'),'引用回复');break;
       }
-      case '?c=sidenav':
-        click('[data-collapse]');assert(one('.at-side.collapsed'),'收起');click('[data-item="1"]');click('[data-child="0"]');assert(one('.side-content').textContent==='进行中','子导航');break;
+      case '?c=sidenav':{
+        const initial=w.UI.palette();
+        w.UI.palette('sprout');
+        click('[data-collapse]');assert(one('.at-side.collapsed'),'收起');click('[data-item="1"]');click('[data-child="0"]');
+        assert(one('.side-content').textContent==='进行中','子导航');
+        checkMenu(one('.at-side [data-child][aria-current]'),w.UI.theme(),'子导航');
+        w.UI.palette(initial);
+        break;
+      }
       case '?c=pager':{
         const jump=one('.pager-jump input');jump.value=999;jump.dispatchEvent(new w.Event('change'));
         assert(one('.pager-jump input').value==='166','分页边界');break;

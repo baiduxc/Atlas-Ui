@@ -922,16 +922,21 @@ var UI = (function () {
     else fallback();
   }
 
-  const palettes = {
-    atlas: 'Atlas 默认', wechat: '微信 WeUI', uber: 'Uber Black', arco: 'Arco Design'
-  };
+  const palettes = { pine: '松影', sprout: '初芽', ink: '墨石', sky: '晴空' };
+  // 4.4 旧标识只在读取时接受，切换、复制和导出都使用新标识。
+  const legacyPalettes = { atlas: 'pine', wechat: 'sprout', uber: 'ink', arco: 'sky' };
+  function paletteKey(value) {
+    if (Object.hasOwn(palettes, value)) return value;
+    return Object.hasOwn(legacyPalettes, value) ? legacyPalettes[value] : undefined;
+  }
   function palette(name) {
     const html = document.documentElement;
-    if (Object.hasOwn(palettes, name)) {
+    name = paletteKey(name);
+    if (name) {
       html.dataset.palette = name;
       try { localStorage.setItem('atlas_palette', name); } catch {}
     }
-    const current = Object.hasOwn(palettes, html.dataset.palette) ? html.dataset.palette : 'atlas';
+    const current = paletteKey(html.dataset.palette) || 'pine';
     $$('.at-palette-trigger').forEach(btn=>{
       btn.querySelector('b').textContent = palettes[current];
       btn.setAttribute('aria-label','切换配色，当前为' + palettes[current]);
@@ -1028,7 +1033,11 @@ var UI = (function () {
       return fallback;
     }
     html.dataset.theme = preferred('theme',v=>v==='light'||v==='dark','light');
-    html.dataset.palette = preferred('palette',v=>Object.hasOwn(palettes,v),'atlas');
+    html.dataset.palette = paletteKey(preferred('palette',paletteKey,'pine'));
+    try {
+      const saved = localStorage.getItem('atlas_palette');
+      if (Object.hasOwn(legacyPalettes, saved)) localStorage.setItem('atlas_palette', legacyPalettes[saved]);
+    } catch {}
     theme();
     palette();
     $$('[data-theme-toggle]').forEach(function (b) {

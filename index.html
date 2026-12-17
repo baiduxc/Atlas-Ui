@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
   // 首次绘制前应用配色，避免跨页时闪回默认主题。
-  for (const [key, choices] of Object.entries({theme:['light','dark'],palette:['atlas','wechat','uber','arco']})) {
+  for (const [key, choices] of Object.entries({theme:['light','dark'],palette:['pine','sprout','ink','sky','atlas','wechat','uber','arco']})) {
     let value = new URLSearchParams(location.search).get(key);
     if (!choices.includes(value)) {
       try { value = localStorage.getItem('atlas_'+key); } catch {}
@@ -15,16 +15,16 @@
 </script>
 <title>Atlas UI · 组件文档</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="assets/tokens.css?v=4.4.1">
-<link rel="stylesheet" href="assets/base.css?v=4.4.1">
-<link rel="stylesheet" href="assets/components.css?v=4.4.1">
-<link rel="stylesheet" href="assets/motion.css?v=4.4.1">
-<link rel="stylesheet" href="assets/advanced.css?v=4.4.1">
-<link rel="stylesheet" href="assets/statusbar.css?v=4.4.1">
-<link rel="stylesheet" href="assets/ai.css?v=4.4.1">
-<link rel="stylesheet" href="assets/v3.css?v=4.4.1">
-<link rel="stylesheet" href="assets/atlas.css?v=4.4.1">
-<link rel="stylesheet" href="docs/site.css?v=4.4.1">
+<link rel="stylesheet" href="assets/tokens.css?v=4.4.2">
+<link rel="stylesheet" href="assets/base.css?v=4.4.2">
+<link rel="stylesheet" href="assets/components.css?v=4.4.2">
+<link rel="stylesheet" href="assets/motion.css?v=4.4.2">
+<link rel="stylesheet" href="assets/advanced.css?v=4.4.2">
+<link rel="stylesheet" href="assets/statusbar.css?v=4.4.2">
+<link rel="stylesheet" href="assets/ai.css?v=4.4.2">
+<link rel="stylesheet" href="assets/v3.css?v=4.4.2">
+<link rel="stylesheet" href="assets/atlas.css?v=4.4.2">
+<link rel="stylesheet" href="docs/site.css?v=4.4.2">
 </head>
 <body>
 <a class="skip" href="#content">跳至正文</a>
@@ -49,18 +49,18 @@
   <aside id="rail" aria-label="分类菜单"></aside>
   <main id="content" tabindex="-1"></main>
 </div>
-<script src="assets/icons.js?v=4.4.1"></script>
-<script src="assets/ui.js?v=4.4.1"></script>
-<script src="assets/motion.js?v=4.4.1"></script>
-<script src="assets/advanced.js?v=4.4.1"></script>
-<script src="assets/statusbar.js?v=4.4.1"></script>
-<script src="assets/ai.js?v=4.4.1"></script>
-<script src="assets/v3.js?v=4.4.1"></script>
-<script src="assets/atlas.js?v=4.4.1"></script>
-<script src="docs/templates.js?v=4.4.1"></script>
-<script src="docs/examples.js?v=4.4.1"></script>
-<script src="docs/scenes.js?v=4.4.1"></script>
-<script src="docs/thumbs.js?v=4.4.1"></script>
-<script src="docs/site.js?v=4.4.1"></script>
+<script src="assets/icons.js?v=4.4.2"></script>
+<script src="assets/ui.js?v=4.4.2"></script>
+<script src="assets/motion.js?v=4.4.2"></script>
+<script src="assets/advanced.js?v=4.4.2"></script>
+<script src="assets/statusbar.js?v=4.4.2"></script>
+<script src="assets/ai.js?v=4.4.2"></script>
+<script src="assets/v3.js?v=4.4.2"></script>
+<script src="assets/atlas.js?v=4.4.2"></script>
+<script src="docs/templates.js?v=4.4.2"></script>
+<script src="docs/examples.js?v=4.4.2"></script>
+<script src="docs/scenes.js?v=4.4.2"></script>
+<script src="docs/thumbs.js?v=4.4.2"></script>
+<script src="docs/site.js?v=4.4.2"></script>
 </body>
 </html>

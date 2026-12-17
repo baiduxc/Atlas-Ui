@@ -58,7 +58,7 @@
 .v3-nav a .icon { width: 16px; height: 16px; flex: 0 0 16px; color: var(--color-text-tertiary); transition: color .16s ease; }
 .v3-nav a:hover { background: color-mix(in srgb, var(--color-text-primary) 5%, transparent); color: var(--color-text-primary); }
 .v3-nav a.active { background: var(--color-surface-strong); color: var(--color-text-primary); font-weight: 650; box-shadow: var(--shadow); }
-.v3-nav a.active .icon { color: var(--color-accent-text); }
+.v3-nav a.active .icon { color: var(--menu-selected-icon); }
 .v3-nav a .v3-nav-ext { color: var(--color-text-tertiary); font-size: 10.5px; margin-left: 2px; }
 .v3-nav a:hover .v3-nav-ext { color: var(--color-text-secondary); }
  [data-theme="dark"] .v3-nav a.active { background: var(--nav-active-bg); }

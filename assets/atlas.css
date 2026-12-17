@@ -176,7 +176,9 @@ button.compose-file {cursor:pointer}
 .im-threads {width:24%;max-width:310px;min-width:66px;padding:var(--space-sm);background:var(--surface-panel);border-right:1px solid var(--line-subtle)}
 .im-threads button {display:flex;gap:var(--space-md);width:100%;padding:var(--space-md);align-items:center;text-align:left;border-radius:var(--radius-field);position:relative}
 .im-threads button:hover,.at-side button:hover {background:var(--surface-hover)}
-.im-threads button[aria-pressed=true],.at-side [aria-current] {background:var(--action-quiet);color:var(--color-accent-text)}
+.im-threads button[aria-pressed=true],.at-side button[aria-current] {background:var(--menu-selected-bg);color:var(--menu-selected-text)}
+.at-side button[aria-current] {font-weight:650}
+.at-side button[aria-current] .icon,.at-side button:has(+ div [aria-current]) .icon:first-child {color:var(--menu-selected-icon)}
 .im-threads button>span+span {display:grid;gap:var(--space-xs);min-width:0;flex:1}
 .im-threads small,.im-threads b {text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 .im-threads em {font:11px var(--font-mono);padding:3px 6px;background:var(--action-primary);color:var(--color-accent-inverse);border-radius:var(--radius-pill)}

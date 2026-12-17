@@ -163,7 +163,7 @@
   }
   const css=['tokens','base','components','motion','advanced','statusbar','ai','v3','atlas'];
   const scripts=['icons','ui',...css.slice(3)];
-  const setup=css.map(n=>`<link rel="stylesheet" href="assets/${n}.css?v=4.4.1">`).join('\n')+'\n'+scripts.map(n=>`<script src="assets/${n}.js?v=4.4.1"></script>`).join('\n');
+  const setup=css.map(n=>`<link rel="stylesheet" href="assets/${n}.css?v=4.4.2">`).join('\n')+'\n'+scripts.map(n=>`<script src="assets/${n}.js?v=4.4.2"></script>`).join('\n');
   const boot='UI.init(document);\nMotion.init(document);\nAdvanced.init(document);';
   const code=(text,full=false)=>`<div class="source"><pre><code>${esc(text)}</code></pre><button class="btn secondary xs" data-copy>${I('copy')}复制</button>${full?'<button class="btn ash xs" data-full>复制完整页面</button>':''}</div>`;
   main.addEventListener('click',e=>{const btn=e.target.closest('[data-copy],[data-full]');
@@ -231,12 +231,16 @@
   // 带配色的分享链接在站内导航时沿用该选择。手动切换后同步更新已有参数。
   if(q.has('palette'))UI.palette(UI.palette());
   if(q.has('theme'))UI.theme(UI.theme());
-  if(q.has('theme')||q.has('palette'))new MutationObserver(()=>{
-    const url=new URL(location.href);
-    for(const key of ['palette','theme']){
-      if(url.searchParams.has(key))url.searchParams.set(key,document.documentElement.dataset[key]);
-    }
-    if(url.href!==location.href)history.replaceState(history.state,'',url);
-  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-palette']});
+  if(q.has('theme')||q.has('palette')){
+    const syncUrl=()=>{
+      const url=new URL(location.href);
+      for(const key of ['palette','theme']){
+        if(url.searchParams.has(key))url.searchParams.set(key,document.documentElement.dataset[key]);
+      }
+      if(url.href!==location.href)history.replaceState(history.state,'',url);
+    };
+    syncUrl();
+    new MutationObserver(syncUrl).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-palette']});
+  }
   Motion.init(document);Advanced.init(document);mount.forEach(fn=>fn());
 })();
