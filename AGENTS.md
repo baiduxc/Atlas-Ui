@@ -21,7 +21,7 @@
 | 动效、控制台、图表、悬浮窗、状态栏 | `assets/motion.*`、`advanced.*`、`statusbar.*`，对应 `Motion`、`Advanced`、`StatusBar` |
 | AI、生成画布、音乐、登录、结算 | `assets/ai.*`、`assets/v3.*`、`assets/atlas.css`，对应 `AI`、`V3`。v3 文件仍被 4.4 引用 |
 | 组件目录、文案、示例代码、复杂模板 | `docs/examples.js` 的 `Catalog` 和 `docs/templates.js` 的 `Templates` |
-| 组件缩略图、搜索、分类、主题、复制与路由 | `docs/thumbs.js`、`docs/site.js`、`docs/site.css`，入口为 `index.html` |
+| 组件缩略图、搜索、分类、主题、复制与路由 | `docs/thumbs.js`、`docs/source.js`、`docs/site.js`、`docs/site.css`，入口为 `index.html` |
 | 应用工作流 | `docs/scenes.js` 的 `Scenes`。参考 `drive` 的变更事件、`creative` 的惰性挂载、`messenger` 的示例复用 |
 | 测试 | `tests/check.cjs` 检查静态约定。`tests/browser.html` 执行浏览器交互、响应式和独立示例验证 |
 
@@ -64,7 +64,7 @@ extend('pager', ex('报告列表 · 简洁计数',
 
 ## 加载与生命周期
 
-- CSS 顺序为 `tokens → base → components → motion → advanced → statusbar → ai → v3 → atlas`，文档站最后加载 `docs/site.css`。JS 顺序为 `icons → ui → motion → advanced → statusbar → ai → v3 → atlas`，随后才是 `templates → examples → scenes → thumbs → site`。若新增独立模块，同步检查 `index.html`、`docs/site.js` 中的 `css`、`scripts`、`setup` 和测试环境。
+- CSS 顺序为 `tokens → base → components → motion → advanced → statusbar → ai → v3 → atlas`，文档站最后加载 `docs/site.css`。JS 顺序为 `icons → ui → motion → advanced → statusbar → ai → v3 → atlas`，随后才是 `templates → examples → scenes → thumbs → source → site`。若新增独立模块，同步检查 `index.html`、`docs/site.js` 中的 `css`、`scripts`、`setup` 和测试环境。
 - 页面骨架插入后调用一次 `UI.init(document)`。文档站随后执行 `Motion.init(document)`、`Advanced.init(document)` 和各示例的 `mount`。动态插入节点后调用 `UI.bindAll(container)`。该函数负责图标、下拉、提示、密码、OTP、标签、上传和树。`UI.select`、`UI.listbox`、`UI.pager`、`UI.tabs`、`UI.tableSelect` 需传配置单独初始化。
 - `StatusBar.init(root)` 必须显式调用。拖动模式放入相对定位的 `.sb-stage`。页内通栏用 `.sb-inline`，固定视口用 `.sb-fixed`。`Motion.effect(el)` 需绑定到每个目标元素。
 - 在容器可见且尺寸有效后再初始化 Canvas、图表、画布和播放器。切换视图或移除实例时，按实际 API 调用 `destroy()`，清理定时器、观察器、监听器、动画帧和临时 URL。

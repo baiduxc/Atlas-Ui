@@ -4,10 +4,10 @@
 <style>body{margin:0;font:14px system-ui}iframe{border:none;display:block}pre{white-space:pre-wrap}</style>
 <body>
 <pre></pre>
-<script src="../assets/icons.js"></script><script src="../assets/ui.js?v=4.4.2"></script><script src="../docs/templates.js"></script>
-<script src="../assets/atlas.js?v=4.4.2"></script>
-<script src="../docs/examples.js?v=4.4.2"></script>
-<script src="../docs/scenes.js?v=4.4.2"></script>
+<script src="../assets/icons.js"></script><script src="../assets/ui.js?v=4.4.3"></script><script src="../docs/templates.js"></script>
+<script src="../assets/atlas.js?v=4.4.3"></script>
+<script src="../docs/examples.js?v=4.4.3"></script>
+<script src="../docs/scenes.js?v=4.4.3"></script>
 <script>
 let samples=0;
 async function runSample(html,name){
@@ -51,6 +51,22 @@ async function test(query){
       assert(links.length===c.examples.length&&links.every(a=>d.querySelector(a.hash+' h2')?.textContent===a.textContent),'场景导航');
       assert(d.querySelectorAll('.sample>.playground+details .source code').length===c.examples.length,'示例代码结构');
     }
+    if(query.startsWith('?c=')||query==='?page=start'){
+      const copy=w.UI.copy;
+      let fragment;
+      w.UI.copy=value=>{fragment=value;};
+      for(const box of d.querySelectorAll('.sample .source')){
+        assert(box.querySelector('.src-tag,.src-call'),'语法高亮');
+        assert(!box.querySelector('code :not(span)'),'代码按文本显示');
+        box.querySelector('[data-copy]').click();
+        assert(fragment.replace(/\s/g,'')===box.querySelector('code').textContent.replace(/\s/g,''),'复制内容无行号和高亮标签');
+      }
+      w.UI.copy=copy;
+    }
+    if(query==='?c=button'||query==='?c=chat'){
+      click('.source-fold summary');
+      assert(one('.source-fold').open,'展开代码框');
+    }
     if(params.has('full')&&query.startsWith('?c=')){
       const copy=w.UI.copy;
       let html;
@@ -90,6 +106,8 @@ async function test(query){
         for(const density of ['compact','comfortable','']){
           click('#density [data-tab="'+density+'"]');
           assert(doc.scrollWidth===doc.clientWidth,'密度 '+density+' @'+width);
+          const first=one('.source .src-line');
+          assert(first.querySelector('.src-tag')&&first.textContent.includes('data-density=')===!!density,'密度同步与高亮 '+density);
         }
       }
       if(query==='?c=sidenav'){
@@ -98,6 +116,16 @@ async function test(query){
         checkMenu(one(width<=760?'.mobile-sub [aria-current]':'.menu-sub [aria-current]'),w.UI.theme(),'目录 '+width);
         checkMenu(one('.at-side [aria-current]'),w.UI.theme(),'侧栏 '+width);
         w.UI.palette(initial);
+      }
+      for(const box of d.querySelectorAll('.source-fold[open] .source,.sample>.source')){
+        const pre=box.querySelector('pre'),toggle=box.querySelector('[data-wrap]');
+        const summary=box.closest('details')?.querySelector('summary');
+        if(summary)assert(summary.getBoundingClientRect().right<=toggle.getBoundingClientRect().left,'代码工具栏重叠 '+width);
+        assert(pre.scrollWidth<=pre.clientWidth+1,'代码自动换行 '+width);
+        toggle.click();
+        assert(toggle.getAttribute('aria-pressed')==='false'&&w.getComputedStyle(pre.querySelector('.src-line')).whiteSpace==='pre','关闭换行');
+        assert(doc.scrollWidth===doc.clientWidth,'长行局部滚动 '+width);
+        toggle.click();
       }
       const overflow=doc.scrollWidth-doc.clientWidth;
       if(overflow>0)error(query+' @'+width+' +'+overflow+' '+[...d.querySelectorAll('main *')].filter(el=>el.getBoundingClientRect().right>width+1).slice(0,6).map(n=>n.className.baseVal||n.className||n.tagName).join(','));

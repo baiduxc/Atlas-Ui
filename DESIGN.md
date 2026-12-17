@@ -679,3 +679,7 @@ body（两枚径向光斑 + 灰底，fixed）
 - `--color-accent` 控制实心强调、焦点和数据。链接与强调文字用 `--color-accent-text`，反色字用 `--color-accent-inverse`。危险与警告按钮或提示分别用 `--color-error-inverse` 和 `--color-warn-inverse`。选中开关的圆点用 `--switch-thumb`。色板预览取 `--swatch-*`。
 - `--field-bg`、`--field-border` 定义输入框背景与边界。省略类型时按文本输入呈现，可见文件选择器通过 `::file-selector-button` 使用主操作色与反色文字，隐藏选择器和上传区继续使用各自入口。保留原生文件、范围、勾选和单选控件行为。错误用 `aria-invalid="true"` 或 `.field.has-error`，只显示一层焦点或错误环。
 - `UI.palettePicker(root)` 创建菜单，`{variant:'tiles'}` 创建色板。菜单支持方向键、Home、End、Enter、Esc 和触屏。移除容器前调用实例的 `destroy()`。配色同步使用 `UI.palette()`，明暗同步使用 `UI.theme()`。图表和令牌面板同时监听 `data-palette`、`data-theme`。
+
+## 17. 示例代码框
+
+组件页和快速开始页共用 `docs/source.js`。HTML 和 JavaScript 的展示副本经过转义、分行和高亮。标签与关键字使用 `--syntax-keyword`，属性与调用使用 `--syntax-call`，字符串与数值分别使用 `--syntax-string` 和 `--syntax-number`。行号由 CSS 计数器生成。默认自动换行，关闭后仅在代码框内滚动。复制片段和完整页面时读取原始示例，保留预览密度，独立页面无需文档脚本。

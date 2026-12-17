@@ -389,3 +389,17 @@
 :root:is([data-palette="sprout"],[data-palette="ink"],[data-palette="sky"],[data-palette="wechat"],[data-palette="uber"],[data-palette="arco"])[data-theme="dark"] {
   --color-overlay: rgba(0,0,0,.62);
 }
+
+/* 文档代码框 · 四套配色共用语法色，按明暗模式调整对比度。 */
+:root {
+  --syntax-keyword: #7440ad;
+  --syntax-call: #205daa;
+  --syntax-string: #08744f;
+  --syntax-number: #a34812;
+}
+:root[data-theme="dark"] {
+  --syntax-keyword: #d6aeff;
+  --syntax-call: #90c7ff;
+  --syntax-string: #87deb7;
+  --syntax-number: #ffbc84;
+}

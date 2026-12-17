@@ -163,12 +163,20 @@
   }
   const css=['tokens','base','components','motion','advanced','statusbar','ai','v3','atlas'];
   const scripts=['icons','ui',...css.slice(3)];
-  const setup=css.map(n=>`<link rel="stylesheet" href="assets/${n}.css?v=4.4.2">`).join('\n')+'\n'+scripts.map(n=>`<script src="assets/${n}.js?v=4.4.2"></script>`).join('\n');
+  const setup=css.map(n=>`<link rel="stylesheet" href="assets/${n}.css?v=4.4.3">`).join('\n')+'\n'+scripts.map(n=>`<script src="assets/${n}.js?v=4.4.3"></script>`).join('\n');
   const boot='UI.init(document);\nMotion.init(document);\nAdvanced.init(document);';
-  const code=(text,full=false)=>`<div class="source"><pre><code>${esc(text)}</code></pre><button class="btn secondary xs" data-copy>${I('copy')}复制</button>${full?'<button class="btn ash xs" data-full>复制完整页面</button>':''}</div>`;
-  main.addEventListener('click',e=>{const btn=e.target.closest('[data-copy],[data-full]');
+  const code=SourceView.box;
+  main.addEventListener('click',e=>{
+    const btn=e.target.closest('.source-tools button');
     if(!btn)return;
-    const fragment=btn.parentElement.querySelector('code').textContent;
+    const box=btn.closest('.source');
+    if(btn.hasAttribute('data-wrap')){
+      const wrap=btn.getAttribute('aria-pressed')!=='true';
+      btn.setAttribute('aria-pressed',String(wrap));
+      box.classList.toggle('nowrap-code',!wrap);
+      return;
+    }
+    const fragment=SourceView.fragment(box);
     if(!btn.hasAttribute('data-full'))return UI.copy(fragment);
     UI.copy('<!doctype html>\n<html lang="zh-CN" data-theme="'+UI.theme()+'" data-palette="'+UI.palette()+'">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>'+title+'</title>\n'+setup+'\n</head>\n<body>\n<script>UI.init(document);</script>\n'+fragment+'\n</body>\n</html>');});
   const mount=[];
@@ -177,7 +185,7 @@
       const id=c.id+'-'+index;
       const source=`<section id="${id}" class="at-flow">\n${html}\n</section>\n<script>\n{\n  const root = document.getElementById("${id}");\n  UI.bindAll(root);\n  Motion.init(root);\n  Advanced.init(root);${fn?'\n  ('+fn.toString()+')(root);':''}\n}\n</script>`;
       if(fn)mount.push(()=>fn(document.getElementById(id)));
-      return `<section class="sample" id="sample-${index}"><h2>${label}</h2><div class="playground"><div class="at-flow" id="${id}">${html}</div></div><details><summary>${I('code')} 示例代码</summary>${code(source,true)}</details></section>`;
+      return `<section class="sample" id="sample-${index}"><h2>${label}</h2><div class="playground"><div class="at-flow" id="${id}">${html}</div></div>${code(source,true)}</section>`;
     }).join('');
     const index=all.indexOf(c);
     main.innerHTML=`<section class="view"><div class="inline"><a href="?group=${c.category.id}" class="back-link">${I('arrowLeft')} ${c.category.name}</a><div class="grow"></div>${star(c)}<button class="btn secondary xs" id="permalink">${I('link')}复制链接</button></div>
@@ -194,8 +202,7 @@
       UI.copy(url.href);
     };
     UI.tabs('#density',{onChange(v){main.querySelectorAll('.playground').forEach(box=>{box.dataset.density=v;
-      const snippet=box.nextElementSibling.querySelector('code');
-      snippet.textContent=snippet.textContent.replace(/class="at-flow"( data-density="\w+")?/, 'class="at-flow"'+(v?' data-density="'+v+'"':''));
+      SourceView.density(box.nextElementSibling.querySelector('.source'),v);
     });}});
   }
   function tokens(){
@@ -213,7 +220,7 @@
   function start(){
     main.innerHTML=header('快速开始','将 assets 目录复制到项目根目录，和入口 HTML 放在一起。无需包管理器或构建步骤。')+
       '<section class="sample"><h2>01　创建最小页面</h2>'+code('<!doctype html>\n<html lang="zh-CN">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Atlas</title>\n'+[...css.slice(0,3)].map(n=>'<link rel="stylesheet" href="assets/'+n+'.css">').join('\n')+'\n<body>\n<button class="btn"><span data-icon="plus"></span>新建项目</button>\n<script src="assets/icons.js"></script>\n<script src="assets/ui.js"></script>\n<script>\nUI.init(document);\ndocument.querySelector("button").onclick = () => UI.toast("已创建");\n</script>\n</body></html>')+
-      '</section><section class="sample"><h2>02　使用完整组件集</h2><p>将以下资源放在 head 中，替换最小示例的资源引用。将组件页中的示例代码放入 body。也可以点击「复制完整页面」，保存为 assets 同级的 HTML 文件直接打开。重复实例需要修改 ID。</p>'+code(setup)+'</section><section class="sample"><h2>03　初始化</h2><p>页面加载后运行一次。组件示例已包含局部绑定，动态插入时使用 UI.bindAll(root)。浮层的 HTML 参数只接收可信内容，用户输入需用 UI.esc 转义。</p>'+code(boot)+'<p><a class="at-link" href="?c=button">查看按钮示例 '+I('arrowRight')+'</a></p></section>';
+      '</section><section class="sample"><h2>02　使用完整组件集</h2><p>将以下资源放在 head 中，替换最小示例的资源引用。将组件页中的示例代码放入 body。也可以点击「复制完整页面」，保存为 assets 同级的 HTML 文件直接打开。重复实例需要修改 ID。</p>'+code(setup)+'</section><section class="sample"><h2>03　初始化</h2><p>页面加载后运行一次。组件示例已包含局部绑定，动态插入时使用 UI.bindAll(root)。浮层的 HTML 参数只接收可信内容，用户输入需用 UI.esc 转义。</p>'+code(boot,false,true)+'<p><a class="at-link" href="?c=button">查看按钮示例 '+I('arrowRight')+'</a></p></section>';
   }
   menu();
   if(current)detail(current);
