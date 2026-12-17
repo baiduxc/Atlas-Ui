@@ -88,7 +88,8 @@ var V3 = (function () {
     { title: '慢速回声', artist: 'Echo Field', album: 'Fog', duration: 198, seed: 52 }
   ];
 
-  function initMusic(app) {
+  function initMusic(app, options = {}) {
+    var covers = options.covers || [];
     var roots = $$('[data-player]', app);
     if (!roots.length) return null;
     var st = { i: 0, playing: false, t: 0, liked: false, vol: 70 };
@@ -100,7 +101,20 @@ var V3 = (function () {
     function syncCovers(force) {
       $$('[data-p-cover]', app).forEach(function (c) {
         var seed = cur().seed;
-        if (force || c.dataset.coverSeed !== String(seed)) drawCover(c, seed);
+        if (!force && c.dataset.coverSeed === String(seed)) return;
+        drawCover(c, seed);
+        var src = covers[st.i];
+        if (!src) return;
+        var image = new Image();
+        image.onload = function () {
+          if (cur().seed !== seed) return;
+          var size = Math.min(image.width, image.height);
+          var ctx = c.getContext('2d');
+          ctx.resetTransform();
+          ctx.drawImage(image, (image.width-size)/2, (image.height-size)/2,
+            size, size, 0, 0, c.width, c.height);
+        };
+        image.src = src;
       });
     }
     function renderLists() {
@@ -141,7 +155,7 @@ var V3 = (function () {
       });
       if (forceList) renderLists();
       renderProgress();
-      syncCovers(true);
+      syncCovers(false);
     }
     function syncVol(input) {
       var min = Number(input.min || 0), max = Number(input.max || 100);
@@ -192,7 +206,7 @@ var V3 = (function () {
       b.addEventListener('click', function () { setVariant(b.getAttribute('data-variant')); });
     });
 
-    setInterval(function () {
+    var timer = setInterval(function () {
       if (!st.playing) return;
       st.t += 0.25;
       if (st.t >= cur().duration) { st.i = (st.i + 1) % TRACKS.length; st.t = 0; render(true); return; }
@@ -204,6 +218,7 @@ var V3 = (function () {
 
     return {
       setVariant: setVariant,
+      destroy: function () { clearInterval(timer); },
       refresh: function () { syncCovers(true); },
       state: function () { return { track: cur().title, playing: st.playing, t: st.t }; }
     };

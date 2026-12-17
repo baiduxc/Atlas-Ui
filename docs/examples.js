@@ -43,12 +43,31 @@ const Catalog = (() => {
       input.oninput=()=>{box.innerHTML=Object.keys(ICONS).filter(n=>n.toLowerCase().includes(input.value.toLowerCase())).map(n=>'<button class="btn ash sm">'+UI.icon(n)+n+'</button>').join('')||'没有匹配图标';};
       input.oninput();box.onclick=e=>{const btn=e.target.closest('button');if(btn)UI.copy('<span data-icon="'+btn.textContent+'"></span>');};
     }));
-  add('typography','排版','Typography','type','通过字号、字重和留白建立阅读层级。数值与代码可使用等宽字体。','--text-h1 流体标题|--text-body 正文|.mono 等宽内容',
+  add('typography','排版','Typography','type','通过字号、字重和留白建立阅读层级。数值与代码可使用等宽字体。','--text-h1 流体标题|--text-body 正文|.mono 等宽内容|.at-copy 信息行组合|.at-clamp 超出行数显示省略号|--lines 最多显示行数，默认一行',
     ex('标题与正文','<strong style="font:275 var(--text-h1)/1.2 var(--font-display)">Atlas 设计系统</strong><b style="font-size:var(--text-h2)">让信息更易阅读</b><p>在不同屏幕之间保持稳定的阅读节奏。</p>'),
     ex('辅助文案与代码','<span class="muted">最近更新于 12 月 16 日</span><code class="mono">const theme = UI.theme()</code>'));
   add('link','链接','Link','link','前往站内文档或在新标签中打开资源。','.at-link 文本链接|aria-disabled 禁用时同时移除 href',
     ex('文档跳转',row('<a class="at-link" href="?page=start">快速开始 '+i('arrowRight')+'</a>','<a class="at-link" href="?page=tokens" target="_blank" rel="noopener">设计令牌 '+i('external')+'</a>')),
     ex('行内与禁用','<p>阅读 <a class="at-link" href="?c=button">按钮规范</a> 或 <a class="at-link" aria-disabled="true">等待审批</a></p>'));
+  add('palette','配色方案','Palette','layers','Atlas 默认、微信 WeUI、Uber Black 和 Arco Design。配色全站生效，可独立切换浅色与深色。','UI.palette(name) 传 atlas、wechat、uber 或 arco，无参数读取当前值|UI.palettePicker(root,options) 挂载切换器，返回 destroy()|variant menu 下拉菜单或 tiles 色板|data-palette 根元素配色|UI.theme(mode) light 或 dark',
+    ex('设置页 · 四套配色',target+
+      '<div class="at-row"><label class="at-compound grow">'+i('search')+'<input type="search" placeholder="查找项目" aria-label="查找项目"></label>'+
+      sw('通知','checked')+'<span class="tag accent pill">已启用</span>'+b('复制配色')+'</div>'+meter(68),
+      root=>{
+        UI.palettePicker(root.firstElementChild,{variant:'tiles'});
+        const toggle=root.querySelector('.switch input');
+        toggle.onchange=()=>{
+          const tag=root.querySelector('.tag');
+          tag.textContent=toggle.checked?'已启用':'已关闭';
+          tag.classList.toggle('accent',toggle.checked);
+        };
+        root.querySelector('.at-row button').onclick=()=>UI.copy('data-palette="'+UI.palette()+'" data-theme="'+UI.theme()+'"');
+      }),
+    ex('工具栏 · 配色与明暗模式','<div class="at-row"><b class="grow">外观</b><div data-picker></div><button type="button" class="btn ash sm">切换明暗</button></div>',
+      root=>{
+        UI.palettePicker(root.querySelector('[data-picker]'));
+        root.querySelector('.btn.ash').onclick=()=>UI.theme(UI.theme()==='dark'?'light':'dark');
+      }));
   group('layout','布局','columns');
   add('grid','栅格','Grid','grid','按容器宽度自动换行，或在仪表盘中指定列数。','.at-grid 自适应列|.grid.cols-2 两列布局|--density-gap 项目间距',
     ex('自适应等分',tiles('01 · 需求','02 · 设计','03 · 开发','04 · 验收')),
@@ -62,27 +81,27 @@ const Catalog = (() => {
   add('split','分割面板','SplitPane','columns','通过拖动手柄或方向键调整两栏宽度。','Atlas.split(root, options) 接收两个 section|value 左侧百分比|设定 min / max 限制范围',
     ex('自由调整',split,r=>Atlas.split(r.firstElementChild)),ex('限制比例',split.replace('资源目录','预览'),r=>Atlas.split(r.firstElementChild,{value:60,min:40,max:70})));
   group('display','数据展示','chart');
-  add('card','卡片','Card','card','将同一主题的标题、信息和操作放在一起。','.card 基础面板|.card-head 标题行|.card-sub 次级内容',
+  add('card','卡片','Card','card','将同一主题的标题、信息和操作放在一起。','.card 基础面板|.card-head 标题行|.card-sub 次级内容|.glow-card 流光边框|.at-fluid 流体卡片|.at-cover-card 图文封面',
     ex('资料卡片','<article class="card"><div class="card-head"><h2>设计资源</h2>'+b('复制名称','secondary xs')+'</div>字体、图标与通用组件</article>',r=>r.querySelector('button').onclick=()=>UI.copy('设计资源')),
     ex('紧凑卡片',tiles('最近访问 · 12 项','我的收藏 · 6 项')));
   add('avatar','头像','Avatar','user','标识成员身份，也可以叠放展示协作成员。','.avatar 默认尺寸|.sm / .lg / .xl 尺寸|.avatar-group 重叠分组',
     ex('尺寸与强调',row(ava('陈','sm'),ava('王'),ava('林','lg accent'),ava('苏','xl'))),
     ex('协作成员','<div class="avatar-group">'+ava('L')+ava('A','accent')+ava('W')+'<span class="more">+6</span></div>'));
-  add('tag','标签','Tag','tag','标注内容类别或可移除的筛选条件。','.tag 中性类别|.accent 选中|.gold / .danger 预警和危险',
+  add('tag','标签','Tag','tag','标注内容类别或可移除的筛选条件。','.tag 中性类别|.pill 胶囊|.solid 深底白字|.outline 描边|.pair 键值组合|.accent 选中|.gold / .danger 预警和危险',
     ex('语义与状态',row(...['默认','选中','警告','过期'].map((n,j)=>`<span class="tag ${['','accent','gold','danger'][j]}">${n}</span>`))),
     ex('移除筛选',row(...['设计','开发','运营'].map(n=>b(n+i('x'),'ash xs'))),r=>r.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{btn.remove();if(!r.querySelector('button'))r.textContent='未应用筛选';})));
   add('badge','徽标','Badge','bell','用数字或短文本标注未读和更新状态。','.badge 强调徽标|.status-dot 状态点',
     ex('未读计数',row(i('bell'),'通知中心 <span class="badge">12</span>')),ex('服务状态',row(...['在线','维护','异常','离线'].map((n,j)=>`<span class="status-inline"><span class="status-dot ${['ok','warn','bad',''][j]}"></span>${n}</span>`))));
   add('statistic','统计数值','Statistic','activity','使用标题、主值与辅助说明展示关键指标。','.metric 指标容器|.k / .v / .s 名称、数值、说明',
     ex('单个指标',metric('本月收入','¥ 48,260','统计周期 · 12 月')),ex('多指标对照','<div class="at-grid">'+metric('活跃团队','1,284','最近 7 天')+metric('任务完成率','96.4%','今天')+'</div>'));
-  add('table','表格','Table','list','通过关键词、列排序和分页浏览结构化数据。点击列名切换升降序。','Atlas.table(root, options) 返回 update(rows)|columns 列 key、label、numeric|rows 对象数组|pageSize 每页条数|search 显示搜索框',
+  add('table','表格','Table','list','通过关键词、列排序和分页浏览结构化数据。点击列名切换升降序。','Atlas.table(root, options) 返回 update(rows)|columns 列 key、label、numeric|thumbnail 行内图片地址字段|subtitle 副标题字段，也可搜索|wide 使用宽幅缩略图|hideBelow 设为 sm 或 md 隐藏次要列|rows 对象数组|pageSize 每页条数|search 显示搜索框',
     ex('搜索、排序与分页',target,r=>Atlas.table(r.firstElementChild,{pageSize:3,columns:[{key:'name',label:'成员'},{key:'role',label:'职责'},{key:'tasks',label:'任务',numeric:true}],rows:['林知远','苏晚','徐川','陈嘉禾','方宁','周雨','姜宇'].map((name,j)=>({name,role:['设计','研发','产品'][j%3],tasks:[9,13,6,2,17,23,8][j]}))})),
     ex('批量选择','<div class="table-wrap"><table><thead><tr><th>'+check('全选')+'</th></tr></thead><tbody>'+['产品组','设计组','研发组'].map(x=>'<tr><td>'+check(x)+'</td></tr>').join('')+'</tbody></table></div><output>已选 0 项</output>',r=>UI.tableSelect(r.querySelector('table'),{onChange(n){r.querySelector('output').textContent='已选 '+n+' 项';}})));
   add('timeline','时间线','Timeline','clock','按时间展示活动日志和操作记录。','.timeline 事件序列|.tl-dot ok、warn、bad|.tl-time 时间',
     ex('成员活动',t.timeline),ex('简明记录','<ul class="timeline"><li><span class="tl-dot ok"></span>已发布</li><li><span class="tl-dot"></span>创建草稿</li></ul>'));
   add('description','描述列表','Descriptions','orders','对齐展示属性名与内容。','.kv 键值布局|.tight 缩小间隔',
     ex('成员详情','<div class="kv"><div class="k">成员</div><div class="v">林知远</div><div class="k">部门</div><div class="v">产品设计</div></div>'),
-    ex('紧凑数据','<div class="kv tight"><div class="k">版本</div><div class="v mono">4.2</div><div class="k">大小</div><div class="v mono">128 KB</div></div>'));
+    ex('紧凑数据','<div class="kv tight"><div class="k">版本</div><div class="v mono">4.4</div><div class="k">大小</div><div class="v mono">128 KB</div></div>'));
   add('tree','树形控件','Tree','layers','勾选父级批量分配权限，子级变化同步半选状态。','data-tree 自动绑定|data-tree="plain" 关闭级联|.tree-toggle 切换分支',
     ex('级联勾选',t.tree),ex('独立勾选',t.tree.replace('demoTree','plainTree').replace('data-tree=""','data-tree="plain"')));
   add('collapse','折叠面板','Collapse','chevron','在有限空间内按需揭示帮助或高级配置。','details 原生折叠状态|open 默认展开|name 相同名称互斥',
@@ -99,7 +118,7 @@ const Catalog = (() => {
     ex('三栏协作',target,r=>Atlas.board(r.firstElementChild,{items:[{title:'整理资料'},{title:'交互评审',column:1},{title:'立项',column:2}]})),
     ex('只读状态',target,r=>Atlas.board(r.firstElementChild,{columns:['未发布','已发布'],readonly:true,items:[{title:'发布说明'},{title:'设计规范',column:1}]})));
   group('input' ,'数据输入','input');
-  add('input','输入框','Input','input','收集单行文本。只读内容允许选择，禁用字段不参与提交。','type 原生输入类型|.input.sm 紧凑输入|.field.has-error 错误样式',
+  add('input','输入框','Input','input','收集单行文本。只读内容允许选择，禁用字段不参与提交。','type 原生输入类型|.input.sm 紧凑输入|.at-compound 前后缀与组合输入|.field.has-error 错误样式',
     ex('默认与紧凑',row(field('项目名称','placeholder="填写名称"'),field('别名','placeholder="英文简称"').replace('class="input"','class="input sm"'))),
     ex('只读与禁用',row(field('项目编号','value="A-2026" readonly'),field('负责人','value="暂无权限" disabled'))),
     ex('格式错误','<div class="field has-error"><label for="mail">邮箱</label><input id="mail" type="email" value="lin@" aria-invalid="true"><div class="err-msg">请输入有效邮箱</div></div>'));
@@ -279,26 +298,57 @@ const Catalog = (() => {
     add(id,name,en,glyph,desc,'Motion.effect(root) 初始化，返回 play()、destroy()|data-effect '+id+'|'+(loop?'data-alt 切换展示样式':'data-next 切换后的文本')+'|prefers-reduced-motion 跟随系统偏好',specimen(false,first,next),specimen(true,second,other));
   }
 
+  const pauseMotion=root=>{
+    const stage=root.firstElementChild,btn=root.querySelector('[data-pause]');
+    btn.onclick=()=>{
+      const paused=stage.toggleAttribute('data-paused');
+      btn.textContent=paused?'继续动效':'暂停动效';
+    };
+  };
+  const pauseBtn='<button type="button" class="btn secondary xs" data-pause>暂停动效</button>';
+  const scene=(style,kicker,title,desc)=>`<article class="card at-feature ${style}">
+    <small>${kicker}</small><strong>${title}</strong><p>${desc}</p>${pauseBtn}
+  </article>`;
+  add('ambient','动态背景','Ambient','layers','把动效限制在内容后方，适合专题页、空画布和播放器背景。','.at-fluid 流体轮廓|.at-drift 点阵平移|.at-contours 等高线|data-paused 暂停当前背景',
+    ex('点阵漫游 · 设计画布',scene('at-drift','CANVAS / 01','无限画布','拖入图片或从空白画布开始。'),pauseMotion),
+    ex('等高线 · 声音专题',scene('at-contours','FIELD RECORDINGS / 02','山谷回响','林间、溪畔和清晨的风声。'),pauseMotion),
+    ex('流体背景 · 欢迎页',scene('at-fluid','ATLAS / STUDIO','早上好','上次编辑的三个项目已就绪。'),pauseMotion));
+  const dots='<span class="at-loader" aria-hidden="true"><i></i><i></i><i></i></span>';
+  add('loading','加载动效','Loading','refresh','进度未知时，用动画和文字说明当前任务。完成时撤下指示器。','.at-scan 扫描等待条|.at-loader 跳动圆点|role="status" 播报状态|data-paused 暂停演示',
+    ex('内容加载 · 扫描条',`<div class="at-panel at-flow"><div class="inline"><span class="grow" role="status">正在读取素材库…</span>${pauseBtn}</div><span class="at-scan" aria-hidden="true"></span></div>`,pauseMotion),
+    ex('行内加载 · 三点跳动',`<div class="at-row"><span class="inline grow" role="status">${dots} 正在生成字幕</span>${pauseBtn}</div>`,pauseMotion),
+    ex('提交按钮 · 等待与完成',row(b('保存草稿'),'<output aria-live="polite"></output>'),root=>{
+      const btn=root.querySelector('button'),status=root.querySelector('output');
+      btn.onclick=async()=>{
+        btn.disabled=true;
+        btn.innerHTML='保存中 <span class="at-loader" aria-hidden="true"><i></i><i></i><i></i></span>';
+        status.textContent='正在保存…';
+        await new Promise(done=>setTimeout(done,1600));
+        btn.disabled=false;
+        btn.textContent='保存草稿';
+        status.textContent='草稿已保存（模拟）';
+      };
+    }));
   group('media','音视频','play');
-  add('audio','音频播放器','Audio','music','播放随库附带的原创旋律，或打开本机音频。文件留在当前浏览器。','Atlas.media(root, options) 播放器实例|src URL 或 Blob|picker 显示本地选择器|destroy() 释放本地地址',
-    ex('音轨与本地文件',target,r=>Atlas.media(r.firstElementChild,{src:'assets/echo.wav',title:'Echo · 清晨'})),
+  add('audio','音频播放器','Audio','music','播放随库附带的原创旋律，或打开本机音频。文件留在当前浏览器。','Atlas.media(root, options) 播放器实例|src URL 或 Blob|cover 封面地址或 Blob|setCover(value) 更换封面，null 移除|load(src,label,cover) 换曲，省略封面会清除旧图|picker 显示本地选择器|destroy() 释放本地地址',
+    ex('专辑封面 · 音轨与本地文件',target,r=>Atlas.media(r.firstElementChild,{src:'assets/echo.wav',cover:'assets/echo.svg',title:'Echo · 清晨'})),
     ex('固定音源',target,r=>Atlas.media(r.firstElementChild,{src:'assets/echo.wav',picker:false,title:'Echo · 循环播放'}).player.loop=true));
-  add('video','视频播放器','Video','video','使用浏览器原生播放、进度控制与全屏。附带一段静音动态波纹。','Atlas.media(root, options) 返回 player、load、destroy|kind video|src 媒体地址或 Blob',
-    ex('本地播放',target,r=>Atlas.media(r.firstElementChild,{kind:'video',src:'assets/orbit.webm',title:'Orbit · 绿波'})),
+  add('video','视频播放器','Video','video','使用浏览器原生播放、进度控制与全屏。附带一段静音动态波纹。','Atlas.media(root, options) 返回 player、load、destroy|kind video|src 媒体地址或 Blob|poster 视频封面地址或 Blob，亦支持 cover|setCover(value) 替换海报|load(src,label,poster) 切换视频和海报',
+    ex('视频封面 · 本地播放',target,r=>Atlas.media(r.firstElementChild,{kind:'video',src:'assets/orbit.webm',poster:'assets/orbit.svg',title:'Orbit · 绿波'})),
     ex('空状态',target,r=>Atlas.media(r.firstElementChild,{kind:'video',title:'视频审阅'})));
-  add('music','音乐控制台','Music','volume','演示唱片封面、上一首、下一首和收藏的联动。曲目与进度为模拟数据，真实音源使用音频播放器。','V3.music(root) 初始化控制台|setVariant(mode) card、bar、float',
-    ex('专辑卡片',t.music,r=>V3.music(r.firstElementChild)),ex('紧凑通栏',t.bar,r=>V3.music(r.firstElementChild).setVariant('bar')));
+  add('music','音乐控制台','Music','volume','演示唱片封面、上一首、下一首和收藏的联动。曲目与进度为模拟数据，真实音源使用音频播放器。','V3.music(root,options) 初始化控制台|covers 按曲序传入封面地址数组，缺省时自动绘制|setVariant(mode) card、bar、float',
+    ex('专辑卡片 · 随曲切换封面',t.music,r=>V3.music(r.firstElementChild,{covers:['assets/echo.svg','assets/orbit.svg']})),ex('紧凑通栏',t.bar,r=>V3.music(r.firstElementChild).setVariant('bar')));
   group('files','文件管理','folder');
   const sampleFiles=r=>Atlas.files(r.firstElementChild,{items:[new File(['# Atlas UI\n组件预览与使用说明'],'快速开始.md',{type:'text/markdown'}),new File(['name,count\nAtlas,48'],'访问统计.csv',{type:'text/csv'}),new File(['{"theme":"light"}'],'theme.json',{type:'application/json'})]});
   add('files','文件管理器','FileManager','folder','添加、拖入、检索、星标和下载文件。重命名与移除只影响当前列表。','Atlas.files(root, options) 返回 insert(files)、setView(mode)|view 列表 list、卡片 tiles、纯图标 icons|items File 数组|readonly 关闭增删改|atlas:change 列表变更事件',
     ex('个人文件',target,sampleFiles),ex('只读分享',target,r=>Atlas.files(r.firstElementChild,{readonly:true,items:[new File(['团队共享资料'],'项目说明.txt')]})));
-  add('preview','文件预览','FilePreview','eye','从设备读取图片或纯文本，文本只按字面展示。','accept 选择器文件类型|File.text() 读取文本|URL.revokeObjectURL 释放图片地址',
+  add('preview','文件预览','FilePreview','eye','从设备读取图片或纯文本，文本只按字面展示。','input[type="file"] 可见文件选择器自动应用当前配色和密度|accept 选择器文件类型|File.text() 读取文本|URL.revokeObjectURL 释放图片地址',
     ex('本地图片','<input type="file" accept="image/*" aria-label="选择图片"><img hidden alt="所选图片" style="max-width:100%;max-height:380px">',r=>r.firstElementChild.onchange=e=>{
       const f=e.target.files[0],img=r.lastElementChild;
       if(!f||!f.type.startsWith('image/'))return;
       if(img.src)URL.revokeObjectURL(img.src);
       img.hidden=false;img.src=URL.createObjectURL(f);
-    }),ex('文本前 8 KB','<input type="file" accept=".txt,.md,.json,.csv" aria-label="选择文本"><pre class="at-panel" style="white-space:pre-wrap">未选择文件</pre>',r=>r.firstElementChild.onchange=async e=>{const file=e.target.files[0];if(file)r.lastElementChild.textContent=await file.slice(0,8192).text();}));
+    }),ex('文本前 8 KB','<input type="file" accept=".txt,.md,.json,.csv" aria-label="选择文本"><pre class="at-panel" style="white-space:pre-wrap;overflow-wrap:anywhere">未选择文件</pre>',r=>r.firstElementChild.onchange=async e=>{const file=e.target.files[0];if(file)r.lastElementChild.textContent=await file.slice(0,8192).text();}));
   group('ai','AI 生成','sparkle');
   const chat=`<div class="chat-main at-chat">
     <div class="chat-log" aria-live="polite" data-chat-log></div>
@@ -527,6 +577,136 @@ const Catalog = (() => {
     ex('字号调整 · 实时预览',`<div class="at-row"><span>字号</span><input type="range" class="range grow" aria-label="字号" min="12" max="36" value="20"><output>20 px</output></div><p style="font-size:20px">白昼渐长，风穿过松林。</p>`,r=>{
       const slider=r.querySelector('input');
       slider.oninput=()=>{r.querySelector('output').textContent=slider.value+' px';r.querySelector('p').style.fontSize=slider.value+'px';};
+    }));
+  // 4.3 · 结构、材质与内容组合。保留已有示例索引。
+  const intro='清晨五点，我们沿着海堤走到灯塔。第一班渡轮划开海面的薄雾，留下低沉的汽笛声。录音师把话筒架在礁石背风的一侧，收下了浪花退去时，石子在浅水里滚动的声音。';
+  extend('typography',
+    ex('一行文字 · 文件标题',`<div class="at-copy"><b class="at-clamp">沿海采风计划 · 第一辑 · 海堤、渡轮与清晨的灯塔</b></div>`),
+    ex('两行文字 · 标题与说明','<div class="at-copy"><b>海岸拾音</b><small>陈舟 · 现场录音师</small></div>'),
+    ex('三行文字 · 栏目、标题与摘要','<div class="at-copy"><small class="mono">SOUND JOURNAL / 07</small><b>灯塔下的第一班渡轮</b><small>用一支话筒记录海岸线的清晨。</small></div>'),
+    ex('长文省略 · 一行、两行、三行', [1,2,3].map(n=>`<div class="at-copy" style="max-width:24em"><small>最多 ${n} 行</small><span class="at-clamp" style="--lines:${n}">${intro}</span></div>`).join('\n')),
+    ex('文章摘要 · 展开全文',`<div class="at-copy" style="max-width:32em"><b>海岸拾音日记</b><span class="at-clamp" style="--lines:2">${intro}</span></div>
+      <div><button type="button" class="btn ash xs" aria-expanded="false">展开全文</button></div>`,root=>{
+      const btn=root.querySelector('button');
+      btn.onclick=()=>{
+        const folded=root.querySelector('span').classList.toggle('at-clamp');
+        btn.setAttribute('aria-expanded',String(!folded));
+        btn.textContent=folded?'展开全文':'收起';
+      };
+    }));
+  const picture=(src,title,caption,href)=>`<a class="at-cover-card" href="${href}"><img src="assets/${src}.svg" alt=""><small>${caption}</small><strong>${title} ${i('upRight')}</strong></a>`;
+  extend('card',
+    ex('流光卡片 · 重点推荐',scene('glow-card','ATLAS / PREMIERE','本周首映','《海岸拾音》第一集 · 周六 20:00'),pauseMotion),
+    ex('流体卡片 · 专题入口',scene('at-fluid','SOUND / VOL. 07','潮汐之间','来自海岸的 12 段声音，收录于夏季特辑。'),pauseMotion),
+    ex('图文卡片 · 封面叠字',picture('echo','清晨的海岸','声音档案 / 01','?c=audio')));
+  extend('tag',
+    ex('胶囊标签 · 内容分类',row('<span class="tag pill">自然录音</span>','<span class="tag pill accent">'+i('check')+' 已选</span>','<span class="tag pill">环境音乐</span>')),
+    ex('深色标签 · 白字与图标',row('<span class="tag solid">独家</span>','<span class="tag solid pill">'+i('music')+' 无损音质</span>','<span class="tag solid mono">4K</span>')),
+    ex('描边标签 · 素材格式',row(...['SVG','PNG','WEBM'].map(x=>'<span class="tag outline mono">'+x+'</span>'))),
+    ex('组合标签 · 属性和值',row(...[['采样率','48 kHz'],['声道','立体声'],['授权','仅内部']].map(([label,value])=>`<span class="tag pair"><span>${label}</span><b>${value}</b></span>`))));
+  extend('table',
+    ex('图片缩略图 · 素材管理',target,root=>Atlas.table(root.firstElementChild,{
+      columns:[{key:'title',label:'素材名称',thumbnail:'image',subtitle:'file'},{key:'kind',label:'类型',hideBelow:'sm'},{key:'used',label:'引用',numeric:true}],
+      pageSize:3,rows:[
+        {title:'晨雾',image:'assets/echo.svg',file:'echo.svg',kind:'专辑封面',used:16},
+        {title:'绿波',image:'assets/orbit.svg',file:'orbit.svg',kind:'视频海报',used:8},
+        {title:'未设置封面',file:'draft.wav',kind:'声音草稿',used:0},
+        {title:'海岸拾音 · 候选封面与节目介绍',image:'assets/echo.svg',file:'coast.svg',kind:'设计稿',used:3}
+      ]
+    })),
+    ex('宽幅缩略图 · 影片审阅',target,root=>Atlas.table(root.firstElementChild,{
+      search:false,columns:[{key:'name',label:'影片',thumbnail:'poster',wide:true,subtitle:'cut'},{key:'owner',label:'负责人',hideBelow:'md'},{key:'state',label:'进度'}],
+      rows:[{name:'Orbit',poster:'assets/orbit.svg',owner:'许晨',cut:'精剪版',state:'待审阅'},{name:'清晨',poster:'assets/echo.svg',owner:'林澈',cut:'预告片',state:'已通过'}]
+    })));
+  const chooseCover=root=>{
+    const video=root.firstElementChild.hasAttribute('data-video');
+    const media=Atlas.media(root.firstElementChild,video?
+      {kind:'video',title:'Orbit · 绿波',src:'assets/orbit.webm',poster:'assets/orbit.svg',picker:false}:
+      {title:'Echo · 清晨',src:'assets/echo.wav',cover:'assets/echo.svg',picker:false});
+    const file=root.querySelector('input'),[open,clear]=root.querySelectorAll('button');
+    open.onclick=()=>file.click();
+    file.onchange=()=>{
+      if(file.files.length)media.setCover(file.files[0]);
+      file.value='';
+    };
+    clear.onclick=()=>media.setCover(null);
+  };
+  for(const id of ['audio','video']){
+    extend(id,ex('自选封面 · 本地图片与移除',`<div ${id==='video'?'data-video':'data-audio'}></div>
+      <div class="inline"><input type="file" hidden accept="image/*">${b('选择封面','secondary sm')}${b('移除封面','ghost sm')}</div>`,chooseCover));
+  }
+  extend('grid',
+    ex('横向画廊 · 封面吸附',`<nav class="at-rail" aria-label="媒体精选">
+      ${picture('echo','清晨','01 / 音频','?c=audio')}
+      ${picture('orbit','绿波','02 / 影片','?c=video')}
+      ${picture('echo','雾面海岸','03 / 专辑','?c=music')}
+      ${picture('orbit','审阅室','04 / 项目','?app=review')}
+    </nav>`));
+  extend('description',
+    ex('横向属性栏 · 影片参数','<dl class="at-summary"><div><dt>分辨率</dt><dd>1920 × 1080</dd></div><div><dt>帧率</dt><dd>30 fps</dd></div><div><dt>封装格式</dt><dd>WebM</dd></div><div><dt>音频</dt><dd>无音轨</dd></div></dl>'));
+  extend('statistic',
+    ex('并列指标 · 播放概览','<div class="at-data-strip">'+[metric('播放次数','18,260','近 7 天'),metric('听众','2,438','去重人数'),metric('完播率','76%','较上周增加 3 个百分点')].join('').replaceAll('card metric','metric')+'</div>'));
+  extend('input',
+    ex('前缀与后缀 · 公开地址','<label class="at-compound"><span>atlas.local /</span><input type="text" aria-label="公开路径" value="studio"><span>.html</span></label>'),
+    ex('行内操作 · 复制编号',`<div class="at-compound">${i('file')}<input type="text" aria-label="素材编号" value="ATL-2026-0717" readonly>${b('复制','ash xs')}</div>`,root=>{
+      root.querySelector('button').onclick=()=>UI.copy(root.querySelector('input').value);
+    }));
+  extend('number',
+    ex('数量步进器 · 增减席位',`<div class="at-compound at-stepper"><button type="button" class="btn ash xs" aria-label="减少席位">${i('minus')}</button>
+      <input type="number" aria-label="席位数" min="1" max="9" step="1" value="2" required>
+      <button type="button" class="btn ash xs" aria-label="增加席位">${i('plus')}</button></div><output></output>`,root=>{
+      const input=root.querySelector('input'),[minus,plus]=root.querySelectorAll('button');
+      function sync(){
+        minus.disabled=input.valueAsNumber<=1;
+        plus.disabled=input.valueAsNumber>=9;
+        root.querySelector('output').textContent=input.validity.valid?'共 '+input.value+' 个席位':'请输入 1 至 9 的整数';
+      }
+      minus.onclick=()=>{input.stepDown();sync();};
+      plus.onclick=()=>{input.stepUp();sync();};
+      input.oninput=sync;
+      sync();
+    }),
+    ex('单位输入 · 播放时长','<label class="at-compound"><span>片头</span><input type="number" min="0" step="0.5" value="2.5" aria-label="片头时长（秒）"><span>秒</span></label>'));
+  extend('search',
+    ex('搜索建议 · 最近关键词',`<label class="at-compound">${i('search')}<input type="search" aria-label="搜索节目" placeholder="搜索节目"></label>
+      <div class="inline"><small class="muted">最近搜索</small>${['清晨','海岸','绿波'].map(x=>b(x,'ash xs')).join('')}</div><output></output>`,root=>{
+      const input=root.querySelector('input');
+      input.oninput=()=>{
+        root.querySelector('output').textContent=['清晨的海岸','绿波','清晨的第一班渡轮'].filter(x=>x.includes(input.value.trim())).join('　·　')||'没有匹配的节目';
+      };
+      root.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{input.value=btn.textContent;input.oninput();input.focus();});
+      input.oninput();
+    }));
+  extend('alert',
+    ex('可撤销通知 · 列表移除',`<div class="notice inline" role="status">${i('info')}<span class="grow">已从稍后播放中移除《清晨》</span>${b('撤销','secondary xs')}</div>`,root=>{
+      const btn=root.querySelector('button'),text=root.querySelector('.grow');
+      btn.onclick=()=>{
+        const undo=btn.textContent==='撤销';
+        text.textContent=undo?'《清晨》已恢复到稍后播放':'已从稍后播放中移除《清晨》';
+        btn.textContent=undo?'再次移除':'撤销';
+      };
+    }));
+  extend('empty',
+    ex('搜索无结果 · 清空条件',`<div class="at-panel at-drift at-feature"><small>素材库</small><strong>暂无匹配素材</strong><p>当前筛选：仅显示未归档视频</p>${b('清空筛选','secondary sm')}</div>`,root=>{
+      root.querySelector('button').onclick=()=>{
+        root.firstElementChild.classList.remove('at-drift');
+        root.querySelector('strong').textContent='绿波';
+        root.querySelector('p').textContent='全部素材 · 已归档视频 1 项';
+        root.querySelector('button').remove();
+      };
+    }));
+  extend('progress',
+    ex('后台任务 · 不定进度切换',`<div class="at-flow"><div class="inline"><output class="grow">正在扫描音轨…</output>${b('模拟完成','secondary xs')}</div>
+      <div class="at-scan" role="progressbar" aria-label="音轨扫描"></div></div>`,root=>{
+      const btn=root.querySelector('button'),bar=root.querySelector('[role="progressbar"]');
+      btn.onclick=()=>{
+        const done=bar.classList.contains('at-scan');
+        bar.className=done?'meter':'at-scan';
+        bar.innerHTML=done?'<i style="width:100%"></i>':'';
+        if(done)bar.setAttribute('aria-valuenow','100');else bar.removeAttribute('aria-valuenow');
+        root.querySelector('output').textContent=done?'已扫描 16 条音轨':'正在扫描音轨…';
+        btn.textContent=done?'重新扫描':'模拟完成';
+      };
     }));
   return {groups,all,get:id=>all.find(c=>c.id===id)};
 })();

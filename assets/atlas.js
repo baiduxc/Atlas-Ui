@@ -66,19 +66,37 @@ const Atlas = (() => {
     setView(view);return {insert,setView};
   }
 
-  function media(root,{kind='audio',src,title='本地媒体',picker=true}={}){
+  function media(root,{kind='audio',src,title='本地媒体',picker=true,cover,poster}={}){
     const video=kind==='video';
     root.classList.add('at-media');
     root.innerHTML='<div class="inline">'+icon(video?'video':'music','lg')+'<b class="grow"></b>'+
-      (picker?'<input type="file" hidden accept="'+(video?'video':'audio')+'/*"><button class="btn secondary xs">打开文件</button>':'')+
+      (picker?'<input type="file" hidden accept="'+(video?'video':'audio')+'/*"><button type="button" class="btn secondary xs">打开文件</button>':'')+
       '</div><'+(video?'video playsinline':'audio')+' controls preload="metadata"></'+(video?'video':'audio')+'><small role="status"></small>';
     const player=root.querySelector('audio,video'), input=root.querySelector('input'), info=root.querySelector('small');
-    let url;
-    function load(source,label){
+    let url,coverURL,image;
+    function setCover(value){
+      image?.remove();
+      if(video)player.removeAttribute('poster');
+      if(coverURL)URL.revokeObjectURL(coverURL);
+      coverURL=value instanceof Blob?URL.createObjectURL(value):null;
+      image=null;
+      if(!value)return;
+      const art=image=new Image();
+      art.alt='';
+      art.className='at-media-cover';
+      art.onerror=()=>{if(art===image)setCover(null);};
+      art.src=coverURL||value;
+      if(video)player.poster=art.src;
+      else root.prepend(art);
+    }
+    function load(source,label,art){
       if(url)URL.revokeObjectURL(url);
       url=source instanceof Blob?URL.createObjectURL(source):null;
       info.textContent='';
-      root.querySelector('b').textContent=label||source.name||title;
+      const name=label||source.name||title;
+      root.querySelector('b').textContent=name;
+      player.setAttribute('aria-label',name);
+      setCover(art);
       player.src=url||source;
       event(root,{player});
     }
@@ -87,9 +105,20 @@ const Atlas = (() => {
       input.onchange=()=>{if(input.files.length)load(input.files[0]);input.value='';};
     }
     player.onerror=()=>{info.textContent='无法播放，请选择浏览器支持的媒体格式。';};
-    if(src)load(src,title);
-    else {root.querySelector('b').textContent=title;info.textContent='选择本地文件开始播放';}
-    return {player,load,destroy(){player.pause();player.removeAttribute('src');player.load();if(url)URL.revokeObjectURL(url);}};
+    if(src)load(src,title,cover??poster);
+    else {
+      setCover(cover??poster);
+      root.querySelector('b').textContent=title;
+      info.textContent='选择本地文件开始播放';
+    }
+    return {player,load,setCover,destroy(){
+      if(input)input.onchange=root.querySelector('button').onclick=null;
+      player.onerror=null;
+      player.pause();player.removeAttribute('src');player.load();
+      if(url)URL.revokeObjectURL(url);
+      url=null;
+      setCover(null);
+    }};
   }
 
   function discussion(root,{messages=[],author='我',readonly=false}={}){
@@ -145,15 +174,25 @@ const Atlas = (() => {
 
   function table(root,{columns,rows,pageSize=5,search=true}){
     let page=1,by=null,dir=1;
+    const classes=c=>[c.numeric?'right':'',['sm','md'].includes(c.hideBelow)?'col-'+c.hideBelow:''].join(' ').trim();
+    function cell(row,c){
+      const text=esc(row[c.key]??'');
+      if(!c.thumbnail)return text;
+      const src=row[c.thumbnail], detail=c.subtitle&&row[c.subtitle];
+      return '<div class="at-record"><span class="at-thumb'+(c.wide?' wide':'')+'">'+icon('image')+
+        (src?'<img alt="" src="'+esc(src)+'">':'')+'</span><div><b>'+text+'</b>'+
+        (detail?'<small>'+esc(detail)+'</small>':'')+'</div></div>';
+    }
     root.innerHTML=(search?'<div class="search">'+icon('search')+'<input type="search" placeholder="搜索记录" aria-label="搜索记录"></div>':'')+
-      '<div class="table-wrap"><table><thead><tr>'+columns.map(({label,numeric})=>'<th class="'+(numeric?'right':'')+'"><button type="button" class="at-sort">'+esc(label)+icon('sort','sm')+'</button></th>').join('')+
+      '<div class="table-wrap"><table><thead><tr>'+columns.map(c=>'<th class="'+classes(c)+'"><button type="button" class="at-sort">'+esc(c.label)+icon('sort','sm')+'</button></th>').join('')+
       '</tr></thead><tbody></tbody></table></div><div class="table-meta"><span role="status"></span><div></div></div>';
     const field=root.querySelector('input'), heads=[...root.querySelectorAll('th')];
     function draw(){
       const q=field?field.value.trim().toLowerCase():'';
-      const result=rows.filter(r=>columns.some(c=>String(r[c.key]).toLowerCase().includes(q)));
+      const result=rows.filter(r=>columns.some(c=>[r[c.key],c.subtitle&&r[c.subtitle]].some(v=>String(v??'').toLowerCase().includes(q))));
       if(by)result.sort((a,b)=>dir*String(a[by]).localeCompare(String(b[by]),'zh',{numeric:true}));
-      root.querySelector('tbody').innerHTML=result.slice((page-1)*pageSize,page*pageSize).map(row=>'<tr>'+columns.map(c=>'<td class="'+(c.numeric?'right mono':'')+'">'+esc(row[c.key])+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+columns.length+'">没有匹配记录</td></tr>';
+      root.querySelector('tbody').innerHTML=result.slice((page-1)*pageSize,page*pageSize).map(row=>'<tr>'+columns.map(c=>'<td class="'+classes(c)+(c.numeric?' mono':'')+'">'+cell(row,c)+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+columns.length+'">没有匹配记录</td></tr>';
+      root.querySelectorAll('.at-thumb img').forEach(img=>{img.onerror=()=>img.remove();});
       const meta=root.lastElementChild;
       meta.firstElementChild.textContent='共 '+result.length+' 条';
       UI.pager(meta.lastElementChild,{page,total:result.length,pageSize,onChange(p){page=p;draw();event(root,{page,by,dir});}});

@@ -1,10 +1,39 @@
-# Atlas UI 4.2
+# Atlas UI 4.4
+
+[在线预览](https://baiduxc.github.io/Atlas-Ui/) · [文件预览（微信浅色）](https://baiduxc.github.io/Atlas-Ui/index.html?c=preview&palette=wechat&theme=light) · [文件预览（微信深色）](https://baiduxc.github.io/Atlas-Ui/index.html?c=preview&palette=wechat&theme=dark)
 
 Atlas UI 是一套中文原生 Web 组件库，使用 HTML、CSS 自定义属性、原生 JavaScript 和内置 SVG。可以直接打开文档，复制示例，在现有项目里按需加载。运行页面无需 npm、构建工具、外部字体或 CDN。
 
-4.2 基线包含 **12 类、97 个组件页、240 个独立示例、6 个应用**。其中有 21 个动效组件页。目录与数量由 [组件登记表](docs/examples.js) 和 [应用登记表](docs/scenes.js) 决定。
+4.4 基线包含 **12 类、100 个组件页、275 个独立示例、6 个应用**。其中有 23 个动效组件页。目录与数量由 [组件登记表](docs/examples.js) 和 [应用登记表](docs/scenes.js) 决定。
 
 **交给 AI 开发时**，让代理从仓库根目录的 [AGENTS.md](AGENTS.md) 开始。设计原则、视觉令牌和验收要求见 [DESIGN.md](DESIGN.md)。本仓库已包含运行文档所需的代码和媒体资源。
+
+## 4.4 配色与输入框
+
+使用顶栏色点切换全站配色，旁边的日月按钮独立控制深浅模式。打开[配色方案](https://baiduxc.github.io/Atlas-Ui/?c=palette)可直接比较色板，复制配色属性，或复制整页示例。文档站在本机记住选择，复制链接和完整页面会带上当前配色与明暗模式。
+
+| 配色 | 根元素属性 | 浅色预览 | 深色预览 |
+|---|---|---|---|
+| Atlas 默认 | `data-palette="atlas"` | [输入框](https://baiduxc.github.io/Atlas-Ui/?c=input&palette=atlas&theme=light) | [输入框](https://baiduxc.github.io/Atlas-Ui/?c=input&palette=atlas&theme=dark) |
+| 微信 WeUI | `data-palette="wechat"` | [消息中心](https://baiduxc.github.io/Atlas-Ui/?app=messenger&palette=wechat&theme=light) | [消息中心](https://baiduxc.github.io/Atlas-Ui/?app=messenger&palette=wechat&theme=dark) |
+| Uber Black | `data-palette="uber"` | [文件库](https://baiduxc.github.io/Atlas-Ui/?app=drive&palette=uber&theme=light) | [文件库](https://baiduxc.github.io/Atlas-Ui/?app=drive&palette=uber&theme=dark) |
+| Arco Design | `data-palette="arco"` | [运营看板](https://baiduxc.github.io/Atlas-Ui/?app=analytics&palette=arco&theme=light) | [运营看板](https://baiduxc.github.io/Atlas-Ui/?app=analytics&palette=arco&theme=dark) |
+
+在业务页面中可直接设置根元素属性。动态切换调用 `UI.palette('arco')`、`UI.theme('dark')`，不传参数可读取当前值。初始化优先级为 URL 参数、显式根元素属性、本机偏好、Atlas 浅色。需要刷新后按本机偏好打开时，省略固定的根元素配色和明暗属性。
+
+输入框支持显式文本类型和省略类型的原生输入。推荐写明 `type`，并使用 `.input.sm` 指定小尺寸。复合输入由外框呈现焦点和错误状态。可见的 `input[type="file"]` 自动应用当前配色，微信配色下的主按钮和文件选择按钮均为绿底白字。
+
+## 4.3 场景变体
+
+组件页顶部的场景名称可直接跳转到对应示例。用 Ctrl / Cmd + K 搜索「流体卡片」「缩略图」或「三行文字」，也能定位到示例。预览密度独立控制间距和控件高度。
+
+| 入口 | 可复用的形态 |
+|---|---|
+| [排版](https://baiduxc.github.io/Atlas-Ui/?c=typography) | 一行标题、两行标题与说明、三行栏目摘要、长文限行与展开 |
+| [卡片](https://baiduxc.github.io/Atlas-Ui/?c=card) · [标签](https://baiduxc.github.io/Atlas-Ui/?c=tag) | 流光边框、流体背景、封面叠字、胶囊、深底白字、描边和键值组合 |
+| [表格](https://baiduxc.github.io/Atlas-Ui/?c=table) | 方形与宽幅缩略图、副标题检索和缺图占位 |
+| [音频](https://baiduxc.github.io/Atlas-Ui/?c=audio) · [视频](https://baiduxc.github.io/Atlas-Ui/?c=video) · [音乐控制台](https://baiduxc.github.io/Atlas-Ui/?c=music) | 配置图片、选择本地封面、移除或按曲目切换 |
+| [动态背景](https://baiduxc.github.io/Atlas-Ui/?c=ambient) · [加载动效](https://baiduxc.github.io/Atlas-Ui/?c=loading) | 点阵、等高线、流体、等待条和跳动圆点 |
 
 ## 预览
 
@@ -18,18 +47,18 @@ python -m http.server 31777 --bind 127.0.0.1
 
 | 任务 | 本地入口 |
 |---|---|
-| 查看最小页面和加载顺序 | [快速开始](http://127.0.0.1:31777/index.html?page=start) |
-| 查找颜色、间距、圆角和动效变量 | [设计令牌](http://127.0.0.1:31777/index.html?page=tokens) |
-| 预览组件和复制源码 | [按钮](http://127.0.0.1:31777/index.html?c=button) · [分页](http://127.0.0.1:31777/index.html?c=pager) · [聊天气泡](http://127.0.0.1:31777/index.html?c=bubble) |
-| 浏览一组组件 | [动效](http://127.0.0.1:31777/index.html?group=motion) · [社交互动](http://127.0.0.1:31777/index.html?group=social) |
-| 体验组合应用 | [应用示例](http://127.0.0.1:31777/index.html?page=apps) |
+| 查看最小页面和加载顺序 | [快速开始](https://baiduxc.github.io/Atlas-Ui/index.html?page=start) |
+| 查找颜色、间距、圆角和动效变量 | [设计令牌](https://baiduxc.github.io/Atlas-Ui/index.html?page=tokens) |
+| 预览组件和复制源码 | [按钮](https://baiduxc.github.io/Atlas-Ui/index.html?c=button) · [分页](https://baiduxc.github.io/Atlas-Ui/index.html?c=pager) · [聊天气泡](https://baiduxc.github.io/Atlas-Ui/index.html?c=bubble) |
+| 浏览一组组件 | [动效](https://baiduxc.github.io/Atlas-Ui/index.html?group=motion) · [社交互动](https://baiduxc.github.io/Atlas-Ui/index.html?group=social) |
+| 体验组合应用 | [应用示例](https://baiduxc.github.io/Atlas-Ui/index.html?page=apps) |
 
 点击分类名称进入分类页，点击箭头展开子菜单。按 **Ctrl / Cmd + K** 搜索中文名、英文名或分类。方向键选择，Enter 打开，Esc 关闭。手机上分别横向浏览分类和子项。
 
 ## 在自己的项目中使用
 
 1. 将 `assets/` 复制到项目中，与页面放在同一层。文档站专用的 `docs/` 和 `tests/` 无需随组件引入。
-2. 打开组件页，选择紧凑、默认或宽松密度，展开「示例代码」。已有完整运行资源时复制片段。新页面可选「复制完整页面」，保存为与 `assets/` 同级的 HTML。
+2. 打开组件页，选择场景，按需调整密度，展开「示例代码」。已有完整运行资源时复制片段。新页面可选「复制完整页面」，保存为与 `assets/` 同级的 HTML。
 3. 多次放置同一示例时，更换每个实例的 ID 以及对应的选择器、`for`、`aria-controls`。在动态区域插入新节点后，对该区域调用 `UI.bindAll(root)`，再按示例执行专用初始化。
 
 下面是只加载基础模块的可运行页面。
@@ -72,7 +101,7 @@ python -m http.server 31777 --bind 127.0.0.1
 | `advanced` | `Advanced.init(root)`、`Advanced.chart`、`Advanced.popover`、`Advanced.window`、`Advanced.console` |
 | `statusbar` | 状态栏和悬浮气泡需要显式调用 `StatusBar.init(root)` |
 | `ai` | `AI.chat`、`AI.studio`、`AI.agents`、`AI.models`。悬浮输入区布局还使用 `atlas.css` |
-| `v3` | 音乐控制台、登录、收银台和流光样式。4.2 仍在使用这些接口 |
+| `v3` | 音乐控制台、登录、收银台和流光样式。4.4 仍在使用这些接口 |
 | `atlas` | `Atlas.table`、`Atlas.files`、`Atlas.media`、`Atlas.sideNav`、`Atlas.messenger`、`Atlas.bubble` 等组合组件 |
 
 主题通过根节点 `data-theme="light"` 或 `data-theme="dark"` 设置。局部容器使用 `data-density="compact"` 或 `data-density="comfortable"`，省略时采用默认密度。自定义品牌和尺寸请修改 [令牌表](assets/tokens.css)。
@@ -81,12 +110,12 @@ python -m http.server 31777 --bind 127.0.0.1
 
 | 应用 | 可试用的流程 | 数据范围 |
 |---|---|---|
-| [运营看板](http://127.0.0.1:31777/index.html?app=analytics) | 切换周期、查看图表、排序、导出 CSV | 本地样本 |
-| [项目协作](http://127.0.0.1:31777/index.html?app=board) | 新建任务、拖动或按键移栏、删除任务 | 当前浏览器的 localStorage |
-| [团队文件库](http://127.0.0.1:31777/index.html?app=drive) | 拖入、搜索、星标、重命名、下载和切换视图 | 当前页面内存，原文件不变 |
-| [影片审阅](http://127.0.0.1:31777/index.html?app=review) | 视频播放、打点、跳转、评分和评论 | 本地媒体和页面内存 |
-| [AI 创作台](http://127.0.0.1:31777/index.html?app=creative) | 模型选择、附件、流式展示与画布 | 预设回复和本地 Canvas 绘制 |
-| [消息中心](http://127.0.0.1:31777/index.html?app=messenger) | 多会话、引用、语音播放、未读和草稿 | 当前页面内存，模拟对方回复 |
+| [运营看板](https://baiduxc.github.io/Atlas-Ui/index.html?app=analytics) | 切换周期、查看图表、排序、导出 CSV | 本地样本 |
+| [项目协作](https://baiduxc.github.io/Atlas-Ui/index.html?app=board) | 新建任务、拖动或按键移栏、删除任务 | 当前浏览器的 localStorage |
+| [团队文件库](https://baiduxc.github.io/Atlas-Ui/index.html?app=drive) | 拖入、搜索、星标、重命名、下载和切换视图 | 当前页面内存，原文件不变 |
+| [影片审阅](https://baiduxc.github.io/Atlas-Ui/index.html?app=review) | 视频播放、打点、跳转、评分和评论 | 本地媒体和页面内存 |
+| [AI 创作台](https://baiduxc.github.io/Atlas-Ui/index.html?app=creative) | 模型选择、附件、流式展示与画布 | 预设回复和本地 Canvas 绘制 |
+| [消息中心](https://baiduxc.github.io/Atlas-Ui/index.html?app=messenger) | 多会话、引用、语音播放、未读和草稿 | 当前页面内存，模拟对方回复 |
 
 文件选择和语音、视频播放由浏览器执行。聊天、模型连接、智能体运行、登录、支付、音乐控制台的播放进度均含模拟逻辑。演示中只使用测试数据。生产集成需要接入自己的鉴权、模型、通信、存储与支付服务，服务端密钥不得放进静态资源。
 
@@ -98,16 +127,16 @@ python -m http.server 31777 --bind 127.0.0.1
 node tests/check.cjs
 ```
 
-4.2 基线输出为 `Atlas UI · 12 groups · 97 pages · 240 examples · 6 apps`。新增组件后，按实际登记更新数量。检查覆盖脚本语法、资源路径、组件 ID、图标、缩略图、示例和部分样式约束。
+4.4 基线输出为 `Atlas UI · 12 groups · 100 pages · 275 examples · 6 apps`。新增组件后，按实际登记更新数量。检查覆盖脚本语法、资源路径、组件 ID、图标、缩略图、示例和部分样式约束。
 
 启动前述本地服务后，打开以下测试页，等待顶部出现完成统计。
 
 - [浅色回归](http://127.0.0.1:31777/tests/browser.html) 检查 1440、960、390 像素宽度、三个密度和代表性交互。
-- [深色回归与完整页面导出](http://127.0.0.1:31777/tests/browser.html?full&dark) 额外逐一加载可复制页面。4.2 的预期结果为 120 页、0 个问题、240 个独立示例。
+- [深色回归与完整页面导出](http://127.0.0.1:31777/tests/browser.html?full&dark) 额外逐一加载可复制页面。4.4 的预期结果为 123 页、0 个问题、275 个独立示例。
 - [390 像素聊天气泡](http://127.0.0.1:31777/tests/browser.html?w=390&route=%3Fc%3Dbubble) 可用于单页排查。将 `route` 换成编码后的查询字符串即可检查其他页面。
 
 浏览器回归使用同源 iframe，需要通过 HTTP 访问。发布前还需实测键盘、触屏、焦点恢复、长文本和减少动态效果。静态部署只需发布 `index.html`、`assets/` 与 `docs/`，并保留查询参数。
 
 ## 仓库约定
 
-源代码与文档按 UTF-8 保存。`dist/` 用于本地打包，`screenshots/` 用于临时视觉核对，两者均不提交。`assets/echo.wav` 和 `assets/orbit.webm` 是可运行示例的本地素材，需要随源码保留。
+源代码与文档按 UTF-8 保存。`dist/` 用于本地打包，`screenshots/` 用于临时视觉核对，两者均不提交。`assets/echo.wav`、`assets/orbit.webm` 与配套封面 `assets/echo.svg`、`assets/orbit.svg` 是可运行示例的本地素材，需要随源码保留。

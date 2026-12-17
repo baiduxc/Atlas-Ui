@@ -1,33 +1,37 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
-  try {
-    const theme = new URLSearchParams(location.search).get('theme') || localStorage.getItem('atlas_theme');
-    if (theme === 'dark') document.documentElement.dataset.theme = theme;
-  } catch {}
+  // 首次绘制前应用配色，避免跨页时闪回默认主题。
+  for (const [key, choices] of Object.entries({theme:['light','dark'],palette:['atlas','wechat','uber','arco']})) {
+    let value = new URLSearchParams(location.search).get(key);
+    if (!choices.includes(value)) {
+      try { value = localStorage.getItem('atlas_'+key); } catch {}
+    }
+    document.documentElement.dataset[key] = choices.includes(value) ? value : choices[0];
+  }
 </script>
 <title>Atlas UI · 组件文档</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="assets/tokens.css">
-<link rel="stylesheet" href="assets/base.css">
-<link rel="stylesheet" href="assets/components.css">
-<link rel="stylesheet" href="assets/motion.css">
-<link rel="stylesheet" href="assets/advanced.css">
-<link rel="stylesheet" href="assets/statusbar.css">
-<link rel="stylesheet" href="assets/ai.css">
-<link rel="stylesheet" href="assets/v3.css">
-<link rel="stylesheet" href="assets/atlas.css">
-<link rel="stylesheet" href="docs/site.css">
+<link rel="stylesheet" href="assets/tokens.css?v=4.4.1">
+<link rel="stylesheet" href="assets/base.css?v=4.4.1">
+<link rel="stylesheet" href="assets/components.css?v=4.4.1">
+<link rel="stylesheet" href="assets/motion.css?v=4.4.1">
+<link rel="stylesheet" href="assets/advanced.css?v=4.4.1">
+<link rel="stylesheet" href="assets/statusbar.css?v=4.4.1">
+<link rel="stylesheet" href="assets/ai.css?v=4.4.1">
+<link rel="stylesheet" href="assets/v3.css?v=4.4.1">
+<link rel="stylesheet" href="assets/atlas.css?v=4.4.1">
+<link rel="stylesheet" href="docs/site.css?v=4.4.1">
 </head>
 <body>
 <a class="skip" href="#content">跳至正文</a>
 <header class="doc-header">
   <a class="wordmark" href="index.html">
     <svg viewBox="0 0 36 32" aria-hidden="true" fill="currentColor"><path d="M0 30 14 2h8L8 30zM12 30l12-24 12 24h-9L24 23H15z"/></svg>
-    Atlas UI <small>v4.2</small>
+    Atlas UI <small>v4.4</small>
   </a>
   <nav class="nav" aria-label="主导航">
     <a href="index.html" data-page="home">组件库</a>
@@ -37,25 +41,26 @@
   </nav>
   <div class="doc-actions">
     <button id="find" aria-label="搜索组件"><span data-icon="search"></span><span>搜索组件…</span><kbd>Ctrl K</kbd></button>
-    <button class="btn ghost icon-btn sm" data-theme-toggle title="切换主题"></button>
+    <div id="palette-picker"></div>
+    <button type="button" class="btn ghost icon-btn sm" data-theme-toggle title="切换主题"></button>
   </div>
 </header>
 <div class="doc-shell">
   <aside id="rail" aria-label="分类菜单"></aside>
   <main id="content" tabindex="-1"></main>
 </div>
-<script src="assets/icons.js"></script>
-<script src="assets/ui.js"></script>
-<script src="assets/motion.js"></script>
-<script src="assets/advanced.js"></script>
-<script src="assets/statusbar.js"></script>
-<script src="assets/ai.js"></script>
-<script src="assets/v3.js"></script>
-<script src="assets/atlas.js"></script>
-<script src="docs/templates.js"></script>
-<script src="docs/examples.js"></script>
-<script src="docs/scenes.js"></script>
-<script src="docs/thumbs.js"></script>
-<script src="docs/site.js"></script>
+<script src="assets/icons.js?v=4.4.1"></script>
+<script src="assets/ui.js?v=4.4.1"></script>
+<script src="assets/motion.js?v=4.4.1"></script>
+<script src="assets/advanced.js?v=4.4.1"></script>
+<script src="assets/statusbar.js?v=4.4.1"></script>
+<script src="assets/ai.js?v=4.4.1"></script>
+<script src="assets/v3.js?v=4.4.1"></script>
+<script src="assets/atlas.js?v=4.4.1"></script>
+<script src="docs/templates.js?v=4.4.1"></script>
+<script src="docs/examples.js?v=4.4.1"></script>
+<script src="docs/scenes.js?v=4.4.1"></script>
+<script src="docs/thumbs.js?v=4.4.1"></script>
+<script src="docs/site.js?v=4.4.1"></script>
 </body>
 </html>

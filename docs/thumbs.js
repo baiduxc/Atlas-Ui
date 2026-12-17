@@ -10,6 +10,9 @@ const previews = (() => {
   const message=(icon,s)=>`<div class="mini-notice">${i(icon)}${s}</div>`;
   const row='<span class="avatar sm accent">林</span>';
   return {
+    palette:['atlas','wechat','uber','arco'].map(name=>'<span data-swatch="'+name+'"><span class="at-swatch"></span></span>').join(''),
+    ambient:'<div class="at-panel at-contours">山谷回响　　</div>',
+    loading:'<div class="at-copy"><small>正在加载…</small><span class="at-scan" style="width:8rem"></span></div>',
     space:'<span class="btn secondary xs">返回</span>'+i('drag')+'<span class="btn ink xs">下一步</span>',
     split:layout('<i></i>'+i('drag')+'<i class="wide"></i>'),
     card:dialog('设计资源','查看详情'),board:layout(),

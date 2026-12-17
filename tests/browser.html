@@ -4,9 +4,10 @@
 <style>body{margin:0;font:14px system-ui}iframe{border:none;display:block}pre{white-space:pre-wrap}</style>
 <body>
 <pre></pre>
-<script src="../assets/icons.js"></script><script src="../assets/ui.js"></script><script src="../docs/templates.js"></script>
-<script src="../docs/examples.js"></script>
-<script src="../docs/scenes.js"></script>
+<script src="../assets/icons.js"></script><script src="../assets/ui.js?v=4.4.1"></script><script src="../docs/templates.js"></script>
+<script src="../assets/atlas.js?v=4.4.1"></script>
+<script src="../docs/examples.js?v=4.4.1"></script>
+<script src="../docs/scenes.js?v=4.4.1"></script>
 <script>
 let samples=0;
 async function runSample(html,name){
@@ -15,6 +16,8 @@ async function runSample(html,name){
   f.srcdoc=html.replace('<head>','<head><base href="../"><script>window.failures=[];window.onerror=(m,p,l)=>failures.push(m+" "+l);window.onunhandledrejection=e=>failures.push(String(e.reason));<\/script>');
   document.body.append(f);
   await ready;
+  const root=f.contentDocument.documentElement;
+  if(root.dataset.theme!==(params.has('dark')?'dark':'light')||!html.includes('data-palette="'+root.dataset.palette+'"'))error(name+' 导出配色');
   if(!f.contentDocument.querySelector('section.at-flow'))error(name+' 独立页面缺少示例');
   for(const e of f.contentWindow.failures) error(name+' 独立页面 '+e);
   samples++;
@@ -35,6 +38,7 @@ async function test(query){
   frame.src='../index.html'+query;
   await ready;
   const w=frame.contentWindow,d=frame.contentDocument;
+  d.documentElement.dataset.theme=params.has('dark')?'dark':'light';
   const one=sel=>d.querySelector(sel);
   const click=sel=>one(sel).click();
   const assert=(ok,msg)=>{if(!ok)error(query+' '+msg);};
@@ -43,6 +47,8 @@ async function test(query){
     if(query.startsWith('?c=')){
       const c=Catalog.get(query.slice(3));
       assert(d.querySelectorAll('.playground').length===c.examples.length,'示例数');
+      const links=[...d.querySelectorAll('.sample-index a')];
+      assert(links.length===c.examples.length&&links.every(a=>d.querySelector(a.hash+' h2')?.textContent===a.textContent),'场景导航');
       assert(d.querySelectorAll('.sample>.playground+details .source code').length===c.examples.length,'示例代码结构');
     }
     if(params.has('full')&&query.startsWith('?c=')){
@@ -89,9 +95,146 @@ async function test(query){
       case '':
         click('#find');
         const input=one('.modal input');input.value='button';input.dispatchEvent(new w.Event('input'));
-        assert(one('.find-results a').textContent.includes('按钮'),'搜索');w.UI.closeModal();break;
-      case '?c=table':
-        click('.at-sort:last-child');assert(one('th[aria-sort]'),'排序');click('[data-p="2"]');assert(one('[data-p="2"][aria-current]'),'分页');break;
+        assert(one('.find-results a').textContent.includes('按钮'),'搜索');
+        input.value='流体卡片';input.dispatchEvent(new w.Event('input'));
+        assert(one('.find-results a').getAttribute('href').startsWith('?c=card#sample-'),'按示例搜索');w.UI.closeModal();break;
+      case '?c=palette':{
+        const {UI}=w, initial=UI.palette(), mode=UI.theme();
+        const swatches=['atlas','wechat','uber','arco'];
+        const picker=one('#palette-picker button');
+        assert(one('#palette-1 .at-palette-trigger'),'工具栏示例挂载');
+        assert(d.querySelectorAll('.at-palette-trigger').length===2,'多个切换器共存');
+        for(const theme of ['light','dark']){
+          UI.theme(theme);
+          const colors=new Set();
+          for(const name of swatches){
+            click('.at-palette-tiles [data-swatch="'+name+'"]');
+            const btn=one('#palette-0 .at-row .btn');
+            const style=w.getComputedStyle(btn);
+            colors.add(style.backgroundColor);
+            if(name==='wechat')assert(style.backgroundColor==='rgb(7, 193, 96)'&&style.color==='rgb(255, 255, 255)','微信主按钮绿底白字 '+theme);
+            assert(style.backgroundColor!==style.color&&UI.palette()===name&&UI.theme()===theme,'主色 '+name+' '+theme);
+            assert(localStorage.getItem('atlas_palette')===name,'记住配色');
+            assert(one('#palette-picker [aria-checked=true]').dataset.swatch===name,'顶栏同步');
+          }
+          assert(colors.size===4,'四套主色 '+theme);
+        }
+        const copy=UI.copy;
+        let exported;
+        UI.copy=html=>{exported=html;};
+        click('[data-full]');UI.copy=copy;
+        assert(exported.includes('data-palette="arco"')&&exported.includes('data-theme="dark"'),'复制所选配色');
+        picker.click();
+        const menu=one('body>.at-palette-options');
+        assert(menu.contains(d.activeElement)&&menu.getBoundingClientRect().right<=w.innerWidth,'配色菜单焦点与边界');
+        d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Home',bubbles:true}));
+        d.activeElement.click();
+        assert(UI.palette()==='atlas'&&d.activeElement===picker,'选择后归还焦点');
+        UI.palette(initial);UI.theme(mode);
+        break;
+      }
+      case '?c=preview':{
+        const fields=[...d.querySelectorAll('.playground input[type=file]')];
+        const original=w.UI.palette();
+        w.UI.palette('wechat');
+        for(const input of fields){
+          const field=w.getComputedStyle(input),button=w.getComputedStyle(input,'::file-selector-button');
+          assert(field.height==='48px'&&parseFloat(field.borderRadius)===9,'文件选择器外框');
+          assert(button.backgroundColor==='rgb(7, 193, 96)'&&button.color==='rgb(255, 255, 255)','文件选择按钮绿底白字');
+        }
+        w.UI.palette(original);
+        function choose(input,content,name,type){
+          const data=new w.DataTransfer();
+          data.items.add(new w.File([content],name,{type}));
+          input.files=data.files;
+          input.dispatchEvent(new w.Event('change',{bubbles:true}));
+        }
+        choose(fields[0],'<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>','test.svg','image/svg+xml');
+        const image=one('#preview-0 img');
+        await image.decode();
+        assert(!image.hidden&&image.naturalWidth===8,'本地图片预览');
+        choose(fields[1],'<test>'+('a'.repeat(9000)),'long.txt','text/plain');
+        const preview=one('#preview-1 pre');
+        for(let i=0;i<20&&!preview.textContent.startsWith('<test>');i++)await wait(10);
+        assert(preview.textContent.length===8192&&!preview.children.length,'文本截断与转义');
+        break;
+      }
+      case '?c=input':{
+        const original=w.UI.palette(), mode=w.UI.theme();
+        const plain=d.createElement('input');
+        one('#input-0').append(plain);
+        const first=one('#input-0 input'),small=one('#input-0 .sm'),inner=one('.at-compound input');
+        const styles=e=>w.getComputedStyle(e);
+        const finish=el=>el.getAnimations().forEach(a=>a.finish());
+        for(const theme of ['light','dark']){
+          w.UI.theme(theme);
+          for(const name of ['atlas','wechat','uber','arco']){
+            w.UI.palette(name);
+            for(const el of [plain,first,small,one('#input-1 input'),one('#input-1 :disabled'),one('#mail')]){
+              const css=styles(el);
+              assert(css.height===(el===small?'38px':'48px')&&parseFloat(css.borderRadius)===9&&parseFloat(css.borderWidth)>0&&parseFloat(css.paddingLeft)>=12,'输入框样式 '+name+' '+theme);
+            }
+            first.focus();finish(first);
+            assert(styles(first).boxShadow!=='none'&&styles(first).borderColor!==styles(one('#mail')).borderColor,'焦点与错误态 '+name);
+            inner.focus();finish(inner);finish(inner.parentNode);
+            assert(styles(inner).boxShadow==='none'&&styles(inner.parentNode).boxShadow!=='none','复合输入框单焦点环');
+          }
+        }
+        plain.remove();w.UI.palette(original);w.UI.theme(mode);
+        break;
+      }
+      case '?c=table':{
+        click('.at-sort:last-child');assert(one('th[aria-sort]'),'排序');click('[data-p="2"]');assert(one('[data-p="2"][aria-current]'),'分页');
+        const box=one('#table-2'),field=box.querySelector('input');
+        assert(box.querySelectorAll('.at-thumb img').length===2&&box.querySelector('.at-thumb:not(:has(img))'),'图片与缺图');
+        box.querySelector('th:last-child button').click();
+        assert(box.querySelector('tbody b').textContent==='未设置封面','按引用数排序');
+        field.value='orbit.svg';field.dispatchEvent(new w.Event('input'));
+        assert(box.querySelectorAll('tbody tr').length===1&&box.querySelector('img').naturalWidth>0,'按副标题搜索');
+        break;
+      }
+      case '?c=audio':
+      case '?c=video':{
+        const video=query.endsWith('video'),id=video?'video':'audio';
+        const hasCover=box=>video?box.querySelector('video').hasAttribute('poster'):!!box.querySelector('.at-media-cover');
+        const box=one('#'+id+'-2');
+        assert(hasCover(box)&&hasCover(one('#'+id+'-0')),'默认封面');
+        if(!video)assert(box.querySelector('img').naturalWidth>0,'封面加载');
+        box.querySelector('button:last-child').click();assert(!hasCover(box),'移除封面');
+        const files=new w.DataTransfer(),file=box.querySelector('input');
+        files.items.add(new w.File(['<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>'],'test.svg',{type:'image/svg+xml'}));
+        file.files=files.files;file.dispatchEvent(new w.Event('change'));await wait(30);
+        assert(hasCover(box),'本地封面');
+        const temp=document.createElement('div'),media=Atlas.media(temp,{kind:id,cover:'../assets/echo.svg'});
+        media.load(one('audio,video').src,'<test>');
+        assert(!hasCover(temp)&&temp.querySelector('b').textContent==='<test>','换源清除旧封面');
+        media.setCover('data:image/png;base64,AAAA');await wait(40);
+        assert(!hasCover(temp),'损坏封面降级');media.destroy();
+        break;
+      }
+      case '?c=typography':{
+        for(const el of d.querySelectorAll('[style*="--lines"]')){
+          const style=w.getComputedStyle(el);
+          assert(el.clientHeight<=Math.ceil(parseFloat(style.lineHeight)*Number(style.getPropertyValue('--lines'))),'长文行数');
+        }
+        click('.at-copy+div button[aria-expanded]');
+        assert(one('.at-copy+div button[aria-expanded=true]'),'展开全文');break;
+      }
+      case '?c=card':
+      case '?c=ambient':
+      case '?c=loading':
+        for(const btn of d.querySelectorAll('[data-pause]')){
+          btn.click();
+          const stage=btn.closest('[data-paused]');
+          assert(stage,'暂停');
+          const target=stage.querySelector('.at-loader i,.at-scan')||stage;
+          const css=w.getComputedStyle(target,target.matches('i')?null:'::before');
+          assert(css.animationPlayState==='paused'||css.animationName==='none','动效暂停');
+          btn.click();assert(!stage.hasAttribute('data-paused'),'继续');
+        }
+        break;
+      case '?c=number':
+        click('.at-stepper button');assert(one('.at-stepper button').disabled,'步进下界');break;
       case '?c=modal':
         click('.playground button');assert(one('body>.modal'),'弹窗');w.UI.closeModal();break;
       case '?c=drawer':{
@@ -209,12 +352,14 @@ async function run(){
     if(params.has('scale')){frame.style.transformOrigin='0 0';frame.style.transform='scale('+Number(params.get('scale'))+')';}
     return;
   }
-  const previousOpen=localStorage.getItem('atlas.open');
+  const previous=['atlas.open','atlas_palette','atlas_theme'].map(key=>[key,localStorage.getItem(key)]);
   for(let i=0;i<routes.length;i++){
     out.textContent=(i+1)+' / '+routes.length+' '+routes[i]+'\n'+[...errors].join('\n');
     await test(routes[i]);
   }
-  if(previousOpen===null)localStorage.removeItem('atlas.open');else localStorage.setItem('atlas.open',previousOpen);
+  for(const [key,value] of previous){
+    if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);
+  }
   out.textContent='完成 '+routes.length+' 页 × '+widths.join(' / ')+' · '+errors.size+' 个问题 · 独立示例 '+samples+'\n'+[...errors].join('\n');
 }
 run();

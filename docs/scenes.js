@@ -75,7 +75,7 @@ const Scenes = (() => {
       <div class="card at-flow"><b>时间标记</b><form class="inline"><input class="grow input sm" type="text" placeholder="记录当前帧的修改建议" required maxlength="160" aria-label="修改建议"><button class="btn sm">添加标记</button></form><div class="at-flow" id="notes"></div></div></div>
       <div class="card at-flow"><b>评审讨论</b><div id="discussion"></div></div></div>`,
     mount(root){
-      const {player}=Atlas.media(root.querySelector('#video'),{kind:'video',src:'assets/orbit.webm',title:'Orbit · 绿波',picker:false});
+      const {player}=Atlas.media(root.querySelector('#video'),{kind:'video',src:'assets/orbit.webm',poster:'assets/orbit.svg',title:'Orbit · 绿波',picker:false});
       Atlas.rating(root.querySelector('#score'));
       root.querySelector('#score').addEventListener('atlas:change',e=>root.querySelector('output').textContent=e.detail?e.detail+' / 5':'');
       Atlas.discussion(root.querySelector('#discussion'),{messages:[{author:'林知远',text:'第二段的节奏如何？请直接在画面上打点。',likes:3}]});

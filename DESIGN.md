@@ -1,6 +1,6 @@
 # Atlas UI · 设计规范
 
-> 版本 v4.2 · 本文件是 Atlas UI 的唯一设计依据；令牌取值以 `assets/tokens.css` 为准，组件实现以 `assets/components.css` / `assets/motion.css` / `assets/advanced.css` / `assets/ai.css` / `assets/workspace.css` / `assets/v3.css` / `assets/atlas.css` / `assets/statusbar.css` 为准。
+> 版本 v4.4 · 本文件是 Atlas UI 的唯一设计依据；令牌取值以 `assets/tokens.css` 为准，组件实现以 `assets/components.css` / `assets/motion.css` / `assets/advanced.css` / `assets/ai.css` / `assets/workspace.css` / `assets/v3.css` / `assets/atlas.css` / `assets/statusbar.css` 为准。
 
 ---
 
@@ -29,7 +29,7 @@ Atlas UI 是一套**中性、克制、可长期维护**的后台设计系统：
 2. **卡片 = 近白面 + 白色发丝边 + 磨砂（不投影）**。边框是 `rgba(255,255,255,.85)` 的**亮线**，不是灰线；v3.2 起全局取消卡片 `box-shadow` 与大扩散阴影，层级只靠 1px 边线与表面明度；状态栏、控制台、播放器、停靠栏、悬浮窗同样不投影（`--glass-shadow` / `--win-shadow` 为透明零值）。
 3. **胶囊分段**：所有“多选一”控件都是「灰胶囊底 + 4px 内边距 + 内部圆角按钮」，选中项是凸起块（主导航白、弹窗内 Tab 浅灰，刻意分两级）。禁止下划线 Tab、方形 Tab。导航默认是顶部胶囊；V3 的左右分栏布局允许纵向侧栏导航 `.v3-nav`（激活项白凸起），组件目录与属性面板允许一层可展开子菜单，禁止汉堡抽屉和更深嵌套。
 4. **字重反差**：H1 `275`、KPI `300`、极小标签 `11px / 650 / 大写 / +0.1em`；中间字重（500/800）几乎不用。
-5. **单色强调**：只有一种绿，仅限五处——选中、开关、主按钮、数据（曲线/进度/正常态）、焦点环。金 `--color-gold` 只做次要数据与预警，红只做错误/危险。
+5. **单色强调**：每套配色采用一种强调色，默认使用 Atlas 绿，仅限五处——选中、开关、主按钮、数据（曲线/进度/正常态）、焦点环。金 `--color-gold` 只做次要数据与预警，红只做错误/危险。
 6. **圆角克制**：卡片 12、输入 9、主按钮 10、弹窗 15、胶囊 999。没有 20px+，没有直角，没有半圆角混搭。
 
 ---
@@ -335,7 +335,7 @@ body（两枚径向光斑 + 灰底，fixed）
 | `Atlas.board(root, {items,columns,readonly})` | items() 返回任务快照，add(title) 添加任务。拖放和按钮均可跨栏移动。存储由宿主负责。 |
 | `Atlas.rating(root, {value,max,readonly})` | set(value) 修改星级。重复选择可清空。 |
 | `Atlas.files(root, {items,readonly})` | items 为 File 数组，insert(files) 批量添加。重命名和删除仅修改列表。只读模式允许星标与下载。 |
-| `Atlas.media(root, {kind,src,picker,title})` | kind 为 audio 或 video。player 为原生节点，load(src,label) 替换音源或视频，卸载时调用 destroy() 释放对象地址。 |
+| `Atlas.media(root, {kind,src,picker,title,cover,poster})` | kind 为 audio 或 video。player 为原生节点，load(src,label,cover) 替换音源或视频与封面，卸载时调用 destroy() 释放对象地址。 |
 | `Atlas.discussion(root, {messages,author,readonly})` | append({author,text}) 添加纯文本消息。readonly 隐藏发布框。 |
 | `Advanced.chart.line(canvas, opts).update({labels,series})` | 更新折线与标签，复用已有画布和监听器。 |
 
@@ -537,7 +537,7 @@ body（两枚径向光斑 + 灰底，fixed）
 
 - 只换令牌，不写第二套组件样式；组件级例外仅限“半透明 → 不透明”“混色比例调整”。
 - 深色不是反色：底 `#1b1c1e`（非纯黑）、卡比底亮、字 `#f2f2f3`（非纯白）。
-- 绿色提亮到 `#3ecf8e`；绿底字改墨绿 `#07281a`，不用白字。
+- Atlas 默认配色的绿色提亮到 `#3ecf8e`；绿底字改墨绿 `#07281a`，不用白字。
 - 主题记忆：`localStorage.atlas_theme`；`?theme=dark` 可强制；首帧前设置避免闪白。
 - `color-scheme` 同步。
 
@@ -579,7 +579,7 @@ body（两枚径向光斑 + 灰底，fixed）
 1. 灰底 + 近白卡 + 白发丝边 + 无表面投影。
 2. 顶部胶囊导航（默认）或 V3 左右分栏纵向侧栏导航；顶部导航未滚动透明、滚动磨砂。
 3. H1 275、KPI 300、小标签 11/650/大写。
-4. 绿色只出现在允许的 5 处。
+4. 当前配色的强调色只出现在允许的 5 处。
 5. 圆角只用 6/9/10/11/12/15/999；间距只用 4 的倍数。
 6. 主按钮每屏/每卡 ≤2，且在最右。
 7. 图标 24 网格 / 1.6 描边 / 方头 / currentColor / 内联 SVG。
@@ -599,7 +599,7 @@ body（两枚径向光斑 + 灰底，fixed）
 
 1. 白底页面 / 纯黑背景 / 彩色渐变卡片 / 彩色玻璃。
 2. 汉堡抽屉、下划线 Tab、面包屑、超过一层子项的折叠菜单。
-3. 蓝/紫/橙作为品牌色；同页出现两种强调色。
+3. 混用多套品牌强调色。配色选择器中的色样可同时显示。
 4. ≥20px 圆角、胶囊按钮、输入框大圆角。
 5. Web 字体、图标字体、彩色图标、emoji 当图标。
 6. 数据区入场动画、逐项延迟、骨架闪烁、`transition: all`。
@@ -654,3 +654,26 @@ body（两枚径向光斑 + 灰底，fixed）
 `Atlas.bubble(root, message, options)` 只追加一条记录。`system` 用于居中通知，`self` 标识本方消息，`quote` 展示引用。`audio` 接受受信任的音频地址或本地 Blob，文件消息接收 File。追加新消息保留已存在的音频元素。切换会话和销毁消息时停止播放并释放临时地址。
 
 选择卡片 `.at-choices` 和胶囊 `.at-filter-pills` 以原生 input 保留键盘和选中行为。设置列表将说明与开关分列。`.at-steps` 用 `aria-current="step"` 标识进度，`.at-segments` 同步更新可访问数值。头像、卡片、分隔线、滑块和标签页的场景样式沿用同一组表面、边线和强调令牌。
+
+## 15. 场景变体与封面（4.3）
+
+- 同一信息的不同结构分别提供可复制的示例。用 `.at-copy` 组合主标题、说明和栏目，用 `.at-clamp` 控制单段文字的可见行数（局部变量 `--lines` 默认 1）。需要阅读全文时提供展开操作。
+- 常规卡片沿用 `.card`。重点内容可叠加 `.glow-card` 或 `.at-fluid`，图文入口用 `.at-cover-card`。动态背景用灰阶轮廓、点阵或等高线，不移动正文。标签可独立选择形状 `.pill`、深底白字 `.solid`、描边 `.outline` 或键值组合 `.pair`。
+- `Atlas.table` 的列用 `thumbnail`、`subtitle` 指定对应行的图片和副标题字段名。主字段保持可排序，副标题参与过滤。图片仅作辅助，缺图或加载失败时保留图标。默认方形，`wide:true` 为 16:9。次要列可用 `hideBelow:'sm'` 或 `'md'`。
+- `Atlas.media` 接受受信任的封面地址和本地 Blob。音频用 `cover`，视频用 `poster`（也接受 `cover`）。调用 `setCover(value)` 更新图片，传 null 清除。视频使用原生海报，开始播放后显示画面。换源省略第三个参数时清除旧图，销毁时释放由组件创建的临时地址。音乐控制台用 `V3.music(root,{covers})` 按曲序传入图片地址，缺图时回落到绘制封面。
+- `.at-drift`、`.at-contours` 和 `.at-fluid` 在内容后方运行。`.at-scan` 与 `.at-loader` 适用于进度未知的任务，搭配可读状态，完成后撤下。背景元素或等待指示器的外层可通过 `data-paused` 暂停动效。减少动态效果时保留静态图形。
+
+## 16. 全局配色与输入框（4.4）
+
+第 2、3、5、7 节的绿色及灰阶取值描述 Atlas 默认配色。配色与深浅模式是两个独立维度。每套方案在 `assets/tokens.css` 定义页面、面板、控件、文字、边线、操作、选中底、警告和错误色。使用配色方案时保留原有布局、密度、圆角和动效。媒体封面及用户作品保留自身颜色。
+
+| 配色标识 | 浅色主色 | 深色主色 | 参考与适配 |
+|---|---|---|---|
+| atlas | `#16794f` | `#3ecf8e` | 灰纸面与原有绿色 |
+| wechat | `#07c160` | `#07c160` | [WeUI](https://github.com/Tencent/weui/blob/master/src/style/base/variable/color.less) 的亮绿与中性灰，浅色和深色模式的绿色主按钮均用白字 |
+| uber | `#000000` | `#ffffff` | [Base Web](https://baseweb.design/guides/theming/) 的黑白主操作与中性表面 |
+| arco | `#165dff` | `#70a3ff` | [Arco Design](https://arco.design/docs/en-US/spec/style-guideline) 的品牌蓝与冷灰，深色下提亮操作色 |
+
+- `--color-accent` 控制实心强调、焦点和数据。链接与强调文字用 `--color-accent-text`，反色字用 `--color-accent-inverse`。危险与警告按钮或提示分别用 `--color-error-inverse` 和 `--color-warn-inverse`。选中开关的圆点用 `--switch-thumb`。色板预览取 `--swatch-*`。
+- `--field-bg`、`--field-border` 定义输入框背景与边界。省略类型时按文本输入呈现，可见文件选择器通过 `::file-selector-button` 使用主操作色与反色文字，隐藏选择器和上传区继续使用各自入口。保留原生文件、范围、勾选和单选控件行为。错误用 `aria-invalid="true"` 或 `.field.has-error`，只显示一层焦点或错误环。
+- `UI.palettePicker(root)` 创建菜单，`{variant:'tiles'}` 创建色板。菜单支持方向键、Home、End、Enter、Esc 和触屏。移除容器前调用实例的 `destroy()`。配色同步使用 `UI.palette()`，明暗同步使用 `UI.theme()`。图表和令牌面板同时监听 `data-palette`、`data-theme`。

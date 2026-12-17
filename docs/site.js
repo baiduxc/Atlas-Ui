@@ -65,11 +65,16 @@
   }
   function find(){
     if(document.querySelector('.modal'))return;
-    UI.modal({title:'搜索组件',body:'<div class="search">'+I('search')+'<input type="search" aria-label="搜索组件" placeholder="输入中文、英文或分类名称"></div><div class="find-results"></div>',onMount(box){
+    UI.modal({title:'搜索组件',body:'<div class="search">'+I('search')+'<input type="search" aria-label="搜索组件" placeholder="搜索组件、分类或示例名称"></div><div class="find-results"></div>',onMount(box){
       const input=box.querySelector('input'),list=box.querySelector('.find-results');
       input.oninput=()=>{
         const v=input.value.toLowerCase().trim();
-        list.innerHTML=all.filter(c=>(c.name+c.en+c.id+c.category.name).toLowerCase().includes(v)).map(c=>link('?c='+c.id,c.icon,c.name,c.en)).join('')||'<p class="muted">找不到组件，试试其他关键词。</p>';
+        list.innerHTML=all.map(c=>{
+          if([c.name,c.en,c.id,c.category.name].some(name=>name.toLowerCase().includes(v)))
+            return link('?c='+c.id,c.icon,c.name,c.en);
+          const index=c.examples.findIndex(ex=>ex.label.toLowerCase().includes(v));
+          return index<0?'':link('?c='+c.id+'#sample-'+index,c.icon,c.name,esc(c.examples[index].label));
+        }).join('')||'<p class="muted">找不到组件，试试其他关键词。</p>';
         list.scrollTop=0;
       };
       input.oninput();input.focus();
@@ -112,18 +117,18 @@
     switch:'<span class="switch"><input type="checkbox" checked><span class="track"></span></span><span class="switch"><input type="checkbox"><span class="track"></span></span>',
     avatar:'<div class="faces"><b>林</b><b>J</b><b>苏</b><b>+8</b></div>',
     chart:plot,slider:bar,progress:'<div class="ring" style="--pct:72;--ring-size:70px"><span>72%</span></div>',
-    audio:'<span class="sound">'+I('play','lg')+'</span><div class="mini-eq">'+equalizer+'</div>',
+    audio:'<img class="at-thumb" src="assets/echo.svg" alt=""><span class="sound">'+I('play','lg')+'</span><div class="mini-eq">'+equalizer+'</div>',
     chat:'<div class="mini-ai">'+I('sparkle','lg')+'<span>问问 AI …</span><b>'+I('arrowRight')+'</b></div>',
     input:'<div class="mini-ai">'+I('search')+'搜索内容…</div>',
     icon:glyphs('sun','heart','star','bell'),typography:'<span class="type-spec">Aa <small>文</small></span>',
     link:'<span class="at-link">查看详情 '+I('upRight')+'</span>',
     tabs:'<div class="mini-tabs"><b>全部</b> 进行中　完成</div>',navigation:'<div class="mini-tabs"><b>概览</b> 成员　设置</div>',
     grid:'<span class="mini-grid"><i></i><i></i><i></i><i></i><i></i><i></i></span>',
-    tag:'<span class="tag accent">已发布</span><span class="tag">设计</span><span class="tag">前端</span>',
+    tag:'<span class="tag accent">已发布</span><span class="tag pill">设计</span><span class="tag solid">前端</span>',
     rating:'<span class="stars">'+glyphs('star','star','star','star','star')+'</span>',
     otp:'<span class="mono type-spec">3 6 8 2</span>',badge:I('bell','xl')+'<span class="badge">12</span>',
     statistic:'<span class="type-spec">38.6<small>%</small></span>',
-    video:'<span class="mini-film">'+I('play','xl')+'</span>',files:glyphs('folder','file','image'),
+    video:'<span class="mini-film mini-orbit">'+I('play','xl')+'</span>',files:glyphs('folder','file','image'),
     number:'<div class="mini-ai">'+I('minus')+'<span class="center">12</span>'+I('plus')+'</div>',
     date:'<div class="mini-ai">'+I('calendar')+'2026 / 12 / 16</div>',
     checkbox:'<label class="check"><input type="checkbox" checked><span class="box"></span>产品</label><label class="check"><input type="checkbox"><span class="box"></span>设计</label>',
@@ -134,7 +139,7 @@
     skeleton:'<div class="mini-sk"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>'
   };
   function thumb(c){return thumbs[c.id]||previews[c.id]||`<span class="mini-glyph">${I(c.icon,'xl')}</span>`;}
-  const popular=['button','switch','avatar','chart','input','slider','audio','chat','tabs','progress','icon','date','typography','link','grid','video'];
+  const popular=['button','palette','switch','avatar','chart','input','slider','audio','chat','tabs','progress','icon','date','typography','link','grid','video'];
   const ordered=[...popular.map(get),...all.filter(c=>!popular.includes(c.id))];
   function fill(){
     const items=fav?all.filter(c=>saved.has(c.id)):category?category.items:ordered;
@@ -158,30 +163,36 @@
   }
   const css=['tokens','base','components','motion','advanced','statusbar','ai','v3','atlas'];
   const scripts=['icons','ui',...css.slice(3)];
-  const setup=css.map(n=>`<link rel="stylesheet" href="assets/${n}.css">`).join('\n')+'\n'+scripts.map(n=>`<script src="assets/${n}.js"></script>`).join('\n');
+  const setup=css.map(n=>`<link rel="stylesheet" href="assets/${n}.css?v=4.4.1">`).join('\n')+'\n'+scripts.map(n=>`<script src="assets/${n}.js?v=4.4.1"></script>`).join('\n');
   const boot='UI.init(document);\nMotion.init(document);\nAdvanced.init(document);';
   const code=(text,full=false)=>`<div class="source"><pre><code>${esc(text)}</code></pre><button class="btn secondary xs" data-copy>${I('copy')}复制</button>${full?'<button class="btn ash xs" data-full>复制完整页面</button>':''}</div>`;
   main.addEventListener('click',e=>{const btn=e.target.closest('[data-copy],[data-full]');
     if(!btn)return;
     const fragment=btn.parentElement.querySelector('code').textContent;
     if(!btn.hasAttribute('data-full'))return UI.copy(fragment);
-    UI.copy('<!doctype html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>'+title+'</title>\n'+setup+'\n</head>\n<body>\n<script>UI.init(document);</script>\n'+fragment+'\n</body>\n</html>');});
+    UI.copy('<!doctype html>\n<html lang="zh-CN" data-theme="'+UI.theme()+'" data-palette="'+UI.palette()+'">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>'+title+'</title>\n'+setup+'\n</head>\n<body>\n<script>UI.init(document);</script>\n'+fragment+'\n</body>\n</html>');});
   const mount=[];
   function detail(c){
     const specs=c.examples.map(({label,html,mount:fn},index)=>{
       const id=c.id+'-'+index;
       const source=`<section id="${id}" class="at-flow">\n${html}\n</section>\n<script>\n{\n  const root = document.getElementById("${id}");\n  UI.bindAll(root);\n  Motion.init(root);\n  Advanced.init(root);${fn?'\n  ('+fn.toString()+')(root);':''}\n}\n</script>`;
       if(fn)mount.push(()=>fn(document.getElementById(id)));
-      return `<section class="sample"><h2>${label}</h2><div class="playground"><div class="at-flow" id="${id}">${html}</div></div><details><summary>${I('code')} 示例代码</summary>${code(source,true)}</details></section>`;
+      return `<section class="sample" id="sample-${index}"><h2>${label}</h2><div class="playground"><div class="at-flow" id="${id}">${html}</div></div><details><summary>${I('code')} 示例代码</summary>${code(source,true)}</details></section>`;
     }).join('');
     const index=all.indexOf(c);
     main.innerHTML=`<section class="view"><div class="inline"><a href="?group=${c.category.id}" class="back-link">${I('arrowLeft')} ${c.category.name}</a><div class="grow"></div>${star(c)}<button class="btn secondary xs" id="permalink">${I('link')}复制链接</button></div>
     ${header(c.name+' <small>'+c.en+'</small>',c.desc)}
-    <div class="inline gap-lg"><div id="density" class="tabs raised"><button data-tab="compact">紧凑</button><button class="active" data-tab="">默认</button><button data-tab="comfortable">宽松</button></div>
+    <nav class="sample-index" aria-label="场景示例">${c.examples.map(({label},j)=>`<a href="#sample-${j}">${esc(label)}</a>`).join('')}</nav>
+    <div class="inline gap-lg"><small class="muted">预览密度</small><div id="density" class="tabs raised"><button data-tab="compact">紧凑</button><button class="active" data-tab="">默认</button><button data-tab="comfortable">宽松</button></div>
     <a href="?page=start" class="back-link">引入方式 ${I('upRight')}</a></div>
     ${specs}<section class="sample"><h2>使用参数</h2><div class="at-panel table-wrap"><table><thead><tr><th>接口 / 标记</th><th>说明</th></tr></thead><tbody>${c.api.split('|').map(line=>{const pos=line.indexOf(' ',line.startsWith('设定 ')?3:line.includes('(')&&line.includes(')')?line.indexOf(')'):line.includes(' / ')?line.lastIndexOf(' / ')+3:0);return '<tr><td class="mono">'+esc(line.slice(0,pos))+'</td><td>'+esc(line.slice(pos+1))+'</td></tr>';}).join('')}</tbody></table></div></section>
     <div class="next">${[all[index-1],all[index+1]].map((n,j)=>n?`<a href="?c=${n.id}">${j?'':I('arrowLeft')} ${n.name} ${j?I('arrowRight'):''}</a>`:'<span></span>').join('')}</div></section>`;
-    main.querySelector('#permalink').onclick=()=>UI.copy(location.href);
+    main.querySelector('#permalink').onclick=()=>{
+      const url=new URL(location.href);
+      url.searchParams.set('theme',UI.theme());
+      url.searchParams.set('palette',UI.palette());
+      UI.copy(url.href);
+    };
     UI.tabs('#density',{onChange(v){main.querySelectorAll('.playground').forEach(box=>{box.dataset.density=v;
       const snippet=box.nextElementSibling.querySelector('code');
       snippet.textContent=snippet.textContent.replace(/class="at-flow"( data-density="\w+")?/, 'class="at-flow"'+(v?' data-density="'+v+'"':''));
@@ -197,7 +208,7 @@
     }).join('');
     const buttons=main.querySelectorAll('[data-token]');
     function paint(){const styles=getComputedStyle(document.documentElement);buttons.forEach(b=>{const k=b.dataset.token,v=styles.getPropertyValue(k).trim();b.lastElementChild.textContent=v;if(CSS.supports('color',v))b.style.borderLeft='12px solid var('+k+')';b.onclick=()=>UI.copy('var('+k+')');});}
-    paint();new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    paint();new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-palette']});
   }
   function start(){
     main.innerHTML=header('快速开始','将 assets 目录复制到项目根目录，和入口 HTML 放在一起。无需包管理器或构建步骤。')+
@@ -215,5 +226,17 @@
       mount.push(()=>app.mount(main));
     }else main.innerHTML=header('应用示例','在完整工作流中体验组件组合。所有数据都在本地演示。')+'<div class="scene-index">'+Scenes.map(s=>`<a href="?app=${s.id}"><div class="scene-cover" aria-hidden="true"><div>${({analytics:plot,board:previews.board,drive:previews.drive,review:thumbs.video,creative:thumbs.chat,messenger:thumbs.messenger})[s.id]}</div></div><div class="inline">${I(s.icon,'xl')}<h2>${s.name}</h2>${I('upRight')}</div><p>${s.desc}</p><div class="inline">${s.tags.map(tag=>'<span class="tag">'+tag+'</span>').join('')}</div></a>`).join('')+'</div>';
   }else gallery();
-  UI.init(document);Motion.init(document);Advanced.init(document);mount.forEach(fn=>fn());
+  UI.init(document);
+  UI.palettePicker(document.getElementById('palette-picker'));
+  // 带配色的分享链接在站内导航时沿用该选择。手动切换后同步更新已有参数。
+  if(q.has('palette'))UI.palette(UI.palette());
+  if(q.has('theme'))UI.theme(UI.theme());
+  if(q.has('theme')||q.has('palette'))new MutationObserver(()=>{
+    const url=new URL(location.href);
+    for(const key of ['palette','theme']){
+      if(url.searchParams.has(key))url.searchParams.set(key,document.documentElement.dataset[key]);
+    }
+    if(url.href!==location.href)history.replaceState(history.state,'',url);
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-palette']});
+  Motion.init(document);Advanced.init(document);mount.forEach(fn=>fn());
 })();

@@ -1,12 +1,12 @@
-# Atlas UI 4.2 开发指南
+# Atlas UI 4.4 开发指南
 
 本文件适用于整个仓库。目标是让接手者只依靠当前源码完成组件开发、文档预览、示例复用和回归验证。开发基线是根目录的 `index.html`、`assets/`、`docs/` 和 `tests/`。旧版截图、压缩包和历史演示均不是开发依赖。
 
 ## 第一次接手
 
 1. 在仓库根目录执行 `git status --short --branch`，保留已有改动。阅读 [README.md](README.md) 的运行方式和数据范围。
-2. 阅读 [DESIGN.md](DESIGN.md) 的第 2、3、5、10、11 节。会话与动效另看第 13、14 节。设计取值查 [assets/tokens.css](assets/tokens.css)。
-3. 执行 `node tests/check.cjs` 建立基线。4.2 应有 12 类、97 个组件页、240 个示例和 6 个应用。运行文档无需安装依赖。
+2. 阅读 [DESIGN.md](DESIGN.md) 的第 2、3、5、10、11 节。会话与动效另看第 13、14 节。配色和输入框另看第 16 节。设计取值查 [assets/tokens.css](assets/tokens.css)。
+3. 执行 `node tests/check.cjs` 建立基线。4.4 应有 12 类、100 个组件页、275 个示例和 6 个应用。运行文档无需安装依赖。
 4. 执行 `python -m http.server 31777 --bind 127.0.0.1`，浏览器打开 [组件总览](http://127.0.0.1:31777/)。系统上也可使用 `python3` 或 `py`。从页面查询参数定位代码，先看同类组件和已有使用场景。
 5. 只需搭建业务页面时，复制 [README 的最小页面](README.md) 或组件页的「复制完整页面」。修改组件库本身时，遵循下面的登记、导出和验证流程。
 
@@ -19,7 +19,7 @@
 | 图标 | `assets/icons.js` 的 `ICONS`，使用 24 网格、1.6 描边和 currentColor，复用 `UI.icon(name)` 或 `data-icon` |
 | 组合组件 | `assets/atlas.css`、`assets/atlas.js`。查 `Atlas.files`、`media`、`table`、`board`、`sideNav`、`bubble` 和 `messenger` |
 | 动效、控制台、图表、悬浮窗、状态栏 | `assets/motion.*`、`advanced.*`、`statusbar.*`，对应 `Motion`、`Advanced`、`StatusBar` |
-| AI、生成画布、音乐、登录、结算 | `assets/ai.*`、`assets/v3.*`、`assets/atlas.css`，对应 `AI`、`V3`。v3 文件仍被 4.2 引用 |
+| AI、生成画布、音乐、登录、结算 | `assets/ai.*`、`assets/v3.*`、`assets/atlas.css`，对应 `AI`、`V3`。v3 文件仍被 4.4 引用 |
 | 组件目录、文案、示例代码、复杂模板 | `docs/examples.js` 的 `Catalog` 和 `docs/templates.js` 的 `Templates` |
 | 组件缩略图、搜索、分类、主题、复制与路由 | `docs/thumbs.js`、`docs/site.js`、`docs/site.css`，入口为 `index.html` |
 | 应用工作流 | `docs/scenes.js` 的 `Scenes`。参考 `drive` 的变更事件、`creative` 的惰性挂载、`messenger` 的示例复用 |
@@ -73,7 +73,7 @@ extend('pager', ex('报告列表 · 简洁计数',
 
 ## 视觉与交互约束
 
-- 保持灰纸面、浅卡、胶囊导航、单绿色强调。绿用于选中、开关、主操作、正常数据和焦点。金色限预警或次要数据，红色限危险或错误。颜色、阴影、圆角用令牌或 `color-mix()`。深浅色和三档密度沿用令牌切换。
+- 保持灰纸面、浅卡、胶囊导航、单色强调。Atlas 默认、微信 WeUI、Uber Black 和 Arco Design 通过根节点 `data-palette` 切换。对应主色用于选中、开关、主操作、正常数据和焦点。金色限预警或次要数据，红色限危险或错误。颜色、阴影、圆角用令牌或 `color-mix()`。深浅色和三档密度沿用令牌切换。
 - 卡片、状态栏、控制台、播放器、停靠栏、悬浮窗、消息气泡保持无投影。用边线和明度区分表面。按钮、浮层及焦点环按现有规范使用阴影。
 - 保持顶部胶囊导航和纵向侧栏，组件目录与属性面板允许一层子项。移动端保留分类和子项的横向入口。不要引入汉堡抽屉、下划线标签、面包屑或更深的嵌套。
 - 指标用 `.metric` 的 `.k / .v / .s` 结构。表格用透明表头、横向下边线和灰色小标题。用 `.col-md`、`.col-sm` 隐藏次要列。网格内避免相邻卡片叠加外边距。
@@ -94,4 +94,4 @@ git status --short
 - 静态测试会解析 `assets/` 和 `docs/` 下的 JS。单文件排错可用 `node --check assets/atlas.js`。目录脚本要能在测试的最小 VM 环境中加载，DOM 操作放进挂载阶段。
 - 通过 HTTP 打开 [基础回归](http://127.0.0.1:31777/tests/browser.html) 和 [深色及完整示例](http://127.0.0.1:31777/tests/browser.html?full&dark)。最终统计需为 0 个问题。完整示例数要与静态检查一致。用 `tests/browser.html?w=390&route=%3Fc%3Dchat` 定位单页。
 - 在 1440、960、390 像素下检查受影响页面及其应用，验证键盘、触屏、深浅色、密度、长内容和减少动效。检查控制台和整页横向溢出。测试中未覆盖的交互单独说明。
-- 只提交相关源码、文档和测试，保留本地媒体素材。不要提交 `dist/`、`screenshots/`、临时日志、凭据或构建缓存。交付说明中写明修改入口、验证结果和未接入的服务。
+- 只提交相关源码、文档和测试，保留本地媒体素材与 SVG 封面。不要提交 `dist/`、`screenshots/`、临时日志、凭据或构建缓存。交付说明中写明修改入口、验证结果和未接入的服务。
