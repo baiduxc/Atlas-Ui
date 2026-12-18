@@ -66,13 +66,13 @@
 .de-floating .de-panel {border-color:var(--field-border)}
 /* 迷你播放条 · 唱片气泡 */
 .deck-mini {
-  --mini-width:var(--sb-w-float,480px);
-  width:min(100%,var(--mini-width));margin-inline:auto;
+  width:100%;margin-inline:auto;
   transition:width var(--sb-dur-width,420ms) var(--sb-ease-width,ease-out);
 }
 .deck-mini.de-floating {
   --side-gap:max(16px,env(safe-area-inset-right),env(safe-area-inset-left));
-  width:min(var(--mini-width),100% - 2 * var(--side-gap));right:var(--side-gap);
+  /* 悬浮时按视口缩放，同时为两侧安全区留白。 */
+  width:min(100% - 2 * var(--side-gap),20rem + 12vw);right:var(--side-gap);
   overflow:visible;
 }
 .deck-mini.de-floating[data-side=left] {left:var(--side-gap);right:auto}
@@ -151,6 +151,10 @@
 @container(max-width:170px){
   .deck-mini .de-info,.deck-mini .de-seek {display:none}
   .deck-mini .de-stage {justify-content:center}
+}
+@container(max-width:124px){
+  .deck-mini .de-keys [data-queue] {display:none}
+  .deck-mini .de-stage {padding-inline:0}
 }
 @media(prefers-reduced-motion:reduce){.deck-mini {transition:none}}
 @container(max-width:685px){

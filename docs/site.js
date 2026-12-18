@@ -185,7 +185,7 @@
   }
   const css=['tokens','base','components','motion','advanced','statusbar','ai','v3','atlas','studio'];
   const scripts=['icons','ui',...css.slice(3)];
-  const setup=css.map(n=>`<link rel="stylesheet" href="assets/${n}.css?v=4.5.3">`).join('\n')+'\n'+scripts.map(n=>`<script src="assets/${n}.js?v=4.5.3"></script>`).join('\n');
+  const setup=css.map(n=>`<link rel="stylesheet" href="assets/${n}.css?v=4.5.4">`).join('\n')+'\n'+scripts.map(n=>`<script src="assets/${n}.js?v=4.5.4"></script>`).join('\n');
   const boot='UI.init(document);\nMotion.init(document);\nAdvanced.init(document);';
   const code=SourceView.box;
   main.addEventListener('click',e=>{

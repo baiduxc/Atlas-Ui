@@ -97,6 +97,11 @@ async function test(query){
         const rect=stage.getBoundingClientRect(),child=stage.querySelector('.statusbar,.sb-orb').getBoundingClientRect();
         assert(child.top>=rect.top&&child.bottom<=rect.bottom&&child.left>=rect.left-1&&child.right<=rect.right+1,'舞台边界 '+width);
       }
+      if(query==='?c=audio'){
+        const mini=one('.deck-mini');
+        assert(Math.abs(mini.offsetWidth-mini.parentElement.clientWidth)<=1,'迷你条跟随容器 '+width);
+        assert(mini.scrollWidth<=mini.clientWidth+1,'迷你条内容不溢出 '+width);
+      }
       for(const composer of d.querySelectorAll('.at-chat .chat-compose')){
         if(!composer.offsetWidth)continue;
         const rect=composer.getBoundingClientRect(), parent=composer.parentNode.getBoundingClientRect();
@@ -294,7 +299,13 @@ async function test(query){
           click('.deck-bar [data-float]');assert(!one('.de-floating'),'返回原位');
           const mini=one('.deck-mini'),fold=mini.querySelector('.de-toggle');
           mini.style.transition='none';
-          assert(mini.offsetHeight===52&&mini.offsetWidth<=480,'迷你条尺寸');
+          assert(mini.offsetHeight===52,'迷你条高度');
+          const host=mini.parentElement,originalWidth=host.style.width;
+          for(const size of [260,640,920]){
+            host.style.width=size+'px';
+            assert(Math.abs(mini.offsetWidth-host.clientWidth)<=1&&mini.scrollWidth<=mini.clientWidth+1,'容器调宽 '+size);
+          }
+          host.style.width=originalWidth;
           assert(mini.querySelector('.de-keys button:last-child').hasAttribute('data-queue')&&!mini.querySelector('[data-float],[data-fold],.de-grip,button[data-side]'),'仅保留播放和歌单控件');
           mini.querySelector('input').click();mini.querySelector('[data-queue]').click();
           assert(!mini.querySelector('.de-queue').hidden&&!mini.classList.contains('de-folded'),'进度和列表不折叠');
@@ -306,7 +317,11 @@ async function test(query){
           const mounted=one('body>.de-floating.de-folded[data-side=left]');
           assert(mounted&&mounted.querySelector('strong').textContent==='测试曲'&&mounted.querySelector('.de-lyric').textContent==='测试首行','直接传入单曲和歌词');
           assert(instance.audio.src.endsWith('/assets/echo.wav')&&mounted.querySelector('.de-vinyl img').src.endsWith('/assets/night.svg'),'音源和唱片封面');
-          instance.collapse(false);instance.destroy();assert(!one('.de-floating'),'清理迷你条');
+          mounted.style.transition='none';
+          instance.collapse(false);
+          const bounds=mounted.getBoundingClientRect();
+          assert(bounds.left>=15&&bounds.right<=d.documentElement.clientWidth-15,'悬浮条留出安全边距');
+          instance.destroy();assert(!one('.de-floating'),'清理迷你条');
         }else{
           const field=one('.at-live input');field.value='<弹幕>';
           click('.at-live [type=submit]');
