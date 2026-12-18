@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const read = name => fs.readFileSync(name, 'utf8');
 const files = ['assets','docs'].flatMap(dir => fs.readdirSync(dir).map(n=>dir+'/'+n));
 const site = read('index.html');
-for(const path of site.matchAll(/(?:src|href)="((?:assets|docs)\/.*?)"/g)) assert(fs.existsSync(path[1]),path[1]);
+for(const path of site.matchAll(/(?:src|href)="((?:assets|docs)\/.*?)"/g)) assert(fs.existsSync(path[1].split('?')[0]),path[1]);
 assert(!/(?:src|href)="https?:/.test(site));
 for(const path of files){
   if(path.endsWith('.js'))new vm.Script(read(path),{filename:path});
@@ -31,6 +31,8 @@ for(const c of Catalog.all){
   for(const spec of c.examples){
     assert(spec.label&&spec.html,spec.label);
     assert(!/undefined|<script\b/i.test(spec.html),c.id);
+    for(const [,file] of (spec.html+' '+(spec.mount||'')).matchAll(/['"](assets\/[\w.-]+\.(?:svg|wav|webm))['"]/g))
+      assert(fs.existsSync(file),file);
     if(spec.mount)new vm.Script('('+spec.mount.toString()+')(root);');
     count++;
   }

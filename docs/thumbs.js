@@ -10,6 +10,9 @@ const previews = (() => {
   const message=(icon,s)=>`<div class="mini-notice">${i(icon)}${s}</div>`;
   const row='<span class="avatar sm accent">林</span>';
   return {
+    palette:['pine','sprout','ink','sky'].map(name=>'<span data-swatch="'+name+'"><span class="at-swatch"></span></span>').join(''),
+    ambient:'<div class="at-panel at-contours">山谷回响　　</div>',
+    loading:'<div class="at-copy"><small>正在加载…</small><span class="at-scan" style="width:8rem"></span></div>',
     space:'<span class="btn secondary xs">返回</span>'+i('drag')+'<span class="btn ink xs">下一步</span>',
     split:layout('<i></i>'+i('drag')+'<i class="wide"></i>'),
     card:dialog('设计资源','查看详情'),board:layout(),
@@ -30,7 +33,7 @@ const previews = (() => {
     spotlight:'<div class="mini-notice">'+i('sun')+' 指针追光</div>',expand:field('maximize','展开详情'),reveal:cloud('motion','layers'),
     carousel:layout('<i></i><i class="wide"></i><i></i>'),overview:cloud('layers','arrowRight','grid'),
     dock:'<div class="mini-notice">'+i('grid')+i('folder','xl')+i('settings')+i('user')+'</div>',
-    music:cloud('chevronLeft','play','chevronRight','heart'),preview:field('file','笔记.md','eye'),
+    preview:field('file','笔记.md','eye'),
     studio:'<span class="btn sm glow-btn">'+i('sparkle')+'生成图片</span>',art:cloud('image','wand'),markdown:dialog('Aa　Markdown','预览'),
     agents:message('bot','研究助理'),models:field('sliders','Atlas Image','chevron'),
     comments:row+message('heart','赞同　12'),profile:row+'<span class="btn xs">关注</span>',
@@ -42,6 +45,9 @@ const previews = (() => {
     wipe:field('crop','第二章','arrowRight'),ticker:note('arrowRight','ATLAS　·　UI'),
     wave:cloud('activity','music','activity'),typing:message('more','正在输入'),pulse:cloud('rss','activity'),
     bubble:message('message','下午见。'),messenger:message('message','周六去看展吗？'),sidenav:stack([['folder','项目','›'],['settings','设置','›']]),
+    cardfx:cloud('pointer','sparkle'),
+    stickers:message('image','新封面 🥳'),product:note('tag','夜航 · ¥128'),
+    cart:stack([['music','清晨回声','× 1'],['tag','夜航','× 2']]),order:note('orders','确认订单'),
     drive:cloud('folder','folder','file')
   };
 })();

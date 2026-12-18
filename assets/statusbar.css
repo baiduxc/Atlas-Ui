@@ -21,7 +21,11 @@
   padding: 7px 12px; min-width: 0; width: 100%; box-sizing: border-box;
 }
 .statusbar .sb-left, .statusbar .sb-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.statusbar .sb-left { flex: 1 1 0; overflow: hidden; }
+/* 文字继续截断，左侧和上下为 sb-pulse 最大 10px 的扩散预留绘制区。 */
+.statusbar .sb-left {
+  flex: 1 1 0; min-width: 17px; overflow: hidden;
+  padding: 10px 0 10px 10px; margin: -10px 0 -10px -10px;
+}
 .statusbar .sb-right { flex: 0 0 auto; justify-content: flex-end; }
 .sb-dot {
   width: 7px; height: 7px; border-radius: 50%; background: var(--color-accent);
@@ -377,7 +381,7 @@ button.sb-msg:hover { background: color-mix(in srgb, var(--color-text-primary) 5
   background: color-mix(in srgb, var(--color-text-primary) 6%, transparent); color: var(--color-text-secondary);
 }
 .sb-msg-ico .icon { width: 14px; height: 14px; }
-.sb-msg-ico.ok { background: var(--color-accent-soft); color: var(--color-accent); }
+.sb-msg-ico.ok { background: var(--color-accent-soft); color: var(--color-accent-text); }
 .sb-msg-ico.warn { background: color-mix(in srgb, var(--color-gold) 16%, transparent); color: var(--color-gold); }
 .sb-msg > div { min-width: 0; flex: 1 1 auto; }
 .sb-msg b { display: block; font-size: 12px; font-weight: 650; line-height: 1.4; }
